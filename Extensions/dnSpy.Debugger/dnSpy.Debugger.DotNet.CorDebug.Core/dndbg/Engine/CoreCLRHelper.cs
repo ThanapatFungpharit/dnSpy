@@ -146,7 +146,7 @@ namespace dndbg.Engine {
 		delegate int CreateDebuggingInterfaceFromVersionEx(CorDebugInterfaceVersion iDebuggerVersion, [MarshalAs(UnmanagedType.LPWStr)] string? szDebuggeeVersion, out IntPtr ppCordb);
 		delegate int CreateDebuggingInterfaceFromVersion3(CorDebugInterfaceVersion iDebuggerVersion, [MarshalAs(UnmanagedType.LPWStr)] string? szDebuggeeVersion, [MarshalAs(UnmanagedType.LPWStr)] string? szApplicationGroupId, IntPtr pLibraryProvider, out IntPtr ppCordb);
 		// These are only used on Linux and macOS (they also exist in the Windows dbgshim.dll)
-		unsafe delegate int CreateProcessForLaunch(char* lpCommandLine, int bSuspendProcess, char* lpEnvironment, char* lpCurrentDirectory, out uint pProcessId, out IntPtr pResumeHandle);
+		unsafe delegate int CreateProcessForLaunch(char* lpCommandLine, int bSuspendProcess, byte* lpEnvironment, char* lpCurrentDirectory, out uint pProcessId, out IntPtr pResumeHandle);
 		delegate int ResumeProcess(IntPtr hResumeHandle);
 		delegate int CloseResumeHandle(IntPtr hResumeHandle);
 		delegate int RegisterForRuntimeStartup(uint dwProcessId, IntPtr pfnCallback, IntPtr parameter, out IntPtr ppUnregisterToken);
@@ -386,7 +386,7 @@ namespace dndbg.Engine {
 					cmdline = "\"" + info.HostFilename + "\" " + info.HostCommandLine + " \"" + options.Filename + "\"" + (string.IsNullOrEmpty(options.CommandLine) ? string.Empty : " " + options.CommandLine);
 				else
 					cmdline = "\"" + options.Filename + "\"" + (string.IsNullOrEmpty(options.CommandLine) ? string.Empty : " " + options.CommandLine);
-				var env = Win32EnvironmentStringBuilder.CreateEnvironmentUnicodeString(options.Environment!);
+				var env = Win32EnvironmentStringBuilder.CreateEnvironmentUnicodeString(options.Environment);
 				dwCreationFlags |= ProcessCreationFlags.CREATE_UNICODE_ENVIRONMENT;
 				var appName = useHost ? info.HostFilename : options.Filename;
 				bool b = NativeMethods.CreateProcess(appName ?? string.Empty, cmdline, IntPtr.Zero, IntPtr.Zero,
@@ -547,7 +547,8 @@ namespace dndbg.Engine {
 				throw new Exception($"{dbgShimState.Filename} doesn't export CreateProcessForLaunch() and RegisterForRuntimeStartup()");
 
 			var cmdline = GetCommandLine(options, info);
-			var env = options.Environment is null ? null : Win32EnvironmentStringBuilder.CreateEnvironmentUnicodeString(options.Environment);
+			// The other strings are UTF-16 but dbgshim reads the environment as UTF-8 since it doesn't use CREATE_UNICODE_ENVIRONMENT
+			var env = Win32EnvironmentStringBuilder.CreateEnvironmentUnicodeString(options.Environment) is string envString ? Encoding.UTF8.GetBytes(envString) : null;
 			var state = new RuntimeStartupState();
 			var stateHandle = GCHandle.Alloc(state);
 			IntPtr resumeHandle = IntPtr.Zero, unregisterToken = IntPtr.Zero;
@@ -556,7 +557,7 @@ namespace dndbg.Engine {
 			try {
 				int hr;
 				fixed (char* pCmdline = cmdline)
-				fixed (char* pEnv = env)
+				fixed (byte* pEnv = env)
 				fixed (char* pCurrentDirectory = options.CurrentDirectory) {
 					lock (stdHandlesLock) {
 						using (new StdHandlesRedirector(outputHandle, errorHandle))

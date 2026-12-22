@@ -179,13 +179,21 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 			CheckExpression(name, "numbers[1]", "2");
 			CheckExpression(name, "doesNotExist", null);
 
+			// It also enters List<T>'s methods. The loop calls a few of them before Add() is called.
 			bool inAdd = false;
-			for (int i = 0; i < 50 && !inAdd; i++) {
+			int steps = 0;
+			var methods = new List<string>();
+			while (steps < 500 && !inAdd) {
 				if (!Step(DbgStepKind.StepInto))
 					break;
-				inAdd = GetFrames()[0].FunctionToken == addToken;
+				steps++;
+				var frame = GetFrames()[0];
+				inAdd = frame.FunctionToken == addToken && Format(new[] { frame })[0].Contains("EvalDebuggee");
+				var method = Format(new[] { frame })[0];
+				if (!methods.Contains(method))
+					methods.Add(method);
 			}
-			check($"{name}: stepping enters the called method", inAdd);
+			check($"{name}: stepping enters the called method ({steps} steps, {string.Join(", ", methods)})", inAdd);
 			if (!inAdd)
 				return;
 			locals = GetLocals();

@@ -1705,10 +1705,11 @@ namespace dnSpy.Avalonia.SmokeTest {
 		void SelectTreeItem(string text) {
 			WaitFor(() => FindItem(text) is not null);
 			var item = FindItem(text) ?? throw new InvalidOperationException($"Tree node '{text}' wasn't found");
-			item.BringIntoView();
-			Settle();
 			// The header is to the right of the expander
 			var header = item.GetVisualDescendants().OfType<ContentPresenter>().First(a => a.Name == "PART_HeaderPresenter");
+			// Also show the rows above and below it, the horizontal scroll bar can cover the last visible row
+			header.BringIntoView(new Rect(0, -header.Bounds.Height * 2, 1, header.Bounds.Height * 5));
+			Settle();
 			Click(header, new Point(30, header.Bounds.Height / 2));
 			Settle();
 		}

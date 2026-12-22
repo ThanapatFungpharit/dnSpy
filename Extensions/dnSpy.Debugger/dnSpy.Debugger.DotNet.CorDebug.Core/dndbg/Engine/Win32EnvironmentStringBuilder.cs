@@ -22,7 +22,10 @@ using System.Text;
 
 namespace dndbg.Engine {
 	static class Win32EnvironmentStringBuilder {
-		public static string CreateEnvironmentUnicodeString(IEnumerable<KeyValuePair<string, string>> environment) {
+		// Returns null if the process should inherit the debugger's environment
+		public static string? CreateEnvironmentUnicodeString(IEnumerable<KeyValuePair<string, string>>? environment) {
+			if (environment is null)
+				return null;
 			var sb = new StringBuilder();
 
 			foreach (var kv in environment) {

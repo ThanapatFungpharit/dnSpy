@@ -1215,7 +1215,7 @@ namespace dndbg.Engine {
 				var cmdline = "\"" + options.Filename + "\"";
 				if (!string.IsNullOrEmpty(options.CommandLine))
 					cmdline = cmdline + " " + options.CommandLine;
-				var env = Win32EnvironmentStringBuilder.CreateEnvironmentUnicodeString(options.Environment!);
+				var env = Win32EnvironmentStringBuilder.CreateEnvironmentUnicodeString(options.Environment);
 				dwCreationFlags |= ProcessCreationFlags.CREATE_UNICODE_ENVIRONMENT;
 				bool inheritHandles = options.InheritHandles || options.RedirectConsoleOutput;
 				corDebug.CreateProcess(options.Filename ?? string.Empty, cmdline, IntPtr.Zero, IntPtr.Zero,

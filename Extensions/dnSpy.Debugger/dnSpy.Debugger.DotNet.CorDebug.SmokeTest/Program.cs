@@ -46,6 +46,10 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 		internal const int DebuggeeExitCode = 37;
 		const int AttacheeExitCode = 38;
 		internal const string DebuggeeStartedMessage = "debuggee: started";
+		internal const string TestEnvironmentVariable = "DNSPY_DEBUGGER_TEST_VARIABLE";
+		// Not ASCII, it's an escaped string so the console's encoding doesn't matter
+		internal const string TestEnvironmentValue = "a b=\u00E9\u4E16";
+		internal const string EnvironmentMessage = "debuggee: the environment variable is correct";
 
 		static int Main(string[] args) {
 			if (args.Length > 0 && args[0] == "-debuggee")
@@ -78,6 +82,8 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 		// The debugged program
 		static int Debuggee() {
 			Console.WriteLine(DebuggeeStartedMessage);
+			if (Environment.GetEnvironmentVariable(TestEnvironmentVariable) == TestEnvironmentValue)
+				Console.WriteLine(EnvironmentMessage);
 			int result = Target(TargetArgument);
 			Console.WriteLine($"debuggee: done ({result})");
 			return DebuggeeExitCode;

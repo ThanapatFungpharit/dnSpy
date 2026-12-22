@@ -112,6 +112,7 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 				UseHost = true,
 				ConnectionTimeout = TimeSpan.FromSeconds(30),
 			};
+			startOptions.Environment.Add(Program.TestEnvironmentVariable, Program.TestEnvironmentValue);
 			var error = dbgManager.Start(startOptions);
 			check($"DbgManager.Start() succeeds{(error is null ? string.Empty : ": " + error)}", error is null);
 			bool ok = error is null && exited.Wait(TimeSpan.FromSeconds(60));
@@ -138,6 +139,8 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 				}
 				lock (output)
 					check("DbgManager: the debuggee's console output is redirected", output.ToString().Contains(Program.DebuggeeStartedMessage) && output.ToString().Contains("debuggee: done"));
+				lock (output)
+					check("DbgManager: the debuggee has the environment variable", output.ToString().Contains(Program.EnvironmentMessage));
 			}
 			check($"DbgManager: the process exit code is {Program.DebuggeeExitCode} ({processExitCode})", processExitCode == Program.DebuggeeExitCode);
 			lock (events)
