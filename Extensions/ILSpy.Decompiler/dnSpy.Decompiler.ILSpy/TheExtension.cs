@@ -19,7 +19,11 @@
 
 using System.Collections.Generic;
 using dnSpy.Contracts.Extension;
+using dnSpy.Decompiler.ILSpy.Core.Settings;
 using dnSpy.Decompiler.ILSpy.Properties;
+
+// The decompilers and their settings are exported by dnSpy.Decompiler.ILSpy.Core so hosts without a UI can use them
+[assembly: ExtensionPartsAssembly(typeof(DecompilerSettingsService))]
 
 namespace dnSpy.Decompiler.ILSpy {
 	[ExportExtension]
@@ -28,7 +32,7 @@ namespace dnSpy.Decompiler.ILSpy {
 			get { yield return "Themes/wpf.styles.templates.xaml"; }
 		}
 
-		public ExtensionInfo ExtensionInfo => new ExtensionInfo {
+		public ExtensionInfo ExtensionInfo => field ??= new ExtensionInfo {
 			ShortDescription = dnSpy_Decompiler_ILSpy_Resources.Plugin_ShortDescription,
 			Copyright = "Copyright 2011-2014 AlphaSierraPapa for the SharpDevelop Team",
 		};

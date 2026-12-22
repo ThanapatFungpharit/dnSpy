@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\DnSpyCommon.props" />
+
+  <PropertyGroup>
+    <!-- Like dnSpy.Avalonia, it isn't built by dnSpy.slnx. Run it with './build.sh avalonia-test'. -->
+    <TargetFrameworks>$(DnSpyCrossPlatformTfm)</TargetFrameworks>
+    <Copyright>$(DnSpyAssemblyCopyright)</Copyright>
+    <Version>$(DnSpyAssemblyVersion)</Version>
+
+    <!-- Signed with the dnSpy key so dnSpy.Avalonia's InternalsVisibleTo matches -->
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\..\dnSpy.snk</AssemblyOriginatorKeyFile>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\dnSpy.Avalonia\dnSpy.Avalonia.csproj" />
+    <!-- TestExtensions: the example extension is copied to the output dir (not referenced) so it's loaded like any other extension -->
+    <ProjectReference Include="..\..\Extensions\Examples\Example3.Avalonia.Extension\Example3.Avalonia.Extension.csproj" ReferenceOutputAssembly="false" OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

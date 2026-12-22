@@ -26,6 +26,9 @@ using dnSpy.Contracts.Extension;
 using dnSpy.Contracts.Settings.AppearanceCategory;
 using dnSpy.Contracts.Settings.Fonts;
 
+// The code editor's module importer is in dnSpy.AsmEditor.Core so hosts without WPF can use it
+[assembly: ExtensionPartsAssembly(typeof(dnSpy.AsmEditor.Compiler.RawModuleBytesProvider))]
+
 namespace dnSpy.AsmEditor {
 	[ExportExtension]
 	sealed class TheExtension : IExtension {
@@ -69,13 +72,9 @@ namespace dnSpy.AsmEditor {
 			}
 		}
 
-		public ExtensionInfo ExtensionInfo {
-			get {
-				return new ExtensionInfo {
-					ShortDescription = dnSpy_AsmEditor_Resources.Plugin_ShortDescription,
-				};
-			}
-		}
+		public ExtensionInfo ExtensionInfo => field ??= new ExtensionInfo {
+			ShortDescription = dnSpy_AsmEditor_Resources.Plugin_ShortDescription,
+		};
 
 		public void OnEvent(ExtensionEvent @event, object? obj) {
 		}

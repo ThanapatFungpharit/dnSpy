@@ -21,6 +21,9 @@ using System.Collections.Generic;
 using dnSpy.Contracts.Extension;
 using dnSpy.Debugger.DotNet.CorDebug.Properties;
 
+// The CorDebug engine is exported by dnSpy.Debugger.DotNet.CorDebug.Core so hosts without a UI can use it
+[assembly: ExtensionPartsAssembly(typeof(dndbg.Engine.DnDebugger))]
+
 namespace dnSpy.Debugger.DotNet.CorDebug {
 	[ExportExtension]
 	sealed class TheExtension : IExtension {
@@ -28,7 +31,7 @@ namespace dnSpy.Debugger.DotNet.CorDebug {
 			get { yield return "Themes/wpf.styles.templates.xaml"; }
 		}
 
-		public ExtensionInfo ExtensionInfo => new ExtensionInfo {
+		public ExtensionInfo ExtensionInfo => field ??= new ExtensionInfo {
 			ShortDescription = string.Format(dnSpy_Debugger_DotNet_CorDebug_Resources.Plugin_ShortDescription, ".NET Framework, .NET"),
 		};
 

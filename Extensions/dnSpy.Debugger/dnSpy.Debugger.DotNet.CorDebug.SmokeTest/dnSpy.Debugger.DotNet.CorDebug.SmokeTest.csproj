@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\DnSpyCommon.props" />
+
+  <PropertyGroup>
+    <!-- Debugs a .NET program (itself, with -debuggee) with the dndbg engine (source generated COM interfaces) and
+    with DbgManager, the engine composed with the headless MEF host. It isn't built by dnSpy.slnx, run it with
+    './build.sh debugger-test'. -->
+    <TargetFrameworks>$(DnSpyCrossPlatformTfm)</TargetFrameworks>
+    <Copyright>$(DnSpyAssemblyCopyright)</Copyright>
+    <Version>$(DnSpyAssemblyVersion)</Version>
+    <!-- Signed with the dnSpy key so the engine's InternalsVisibleTo matches -->
+    <SignAssembly>True</SignAssembly>
+    <AssemblyOriginatorKeyFile>..\..\..\dnSpy.snk</AssemblyOriginatorKeyFile>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <!-- EvalDebuggee also has a Main() -->
+    <StartupObject>dnSpy.Debugger.DotNet.CorDebug.SmokeTest.Program</StartupObject>
+    <IsPackable>false</IsPackable>
+    <!-- The debuggee method that has a breakpoint must exist in the IL -->
+    <Optimize>false</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\dnSpy.Debugger.DotNet.CorDebug.Core\dnSpy.Debugger.DotNet.CorDebug.Core.csproj" />
+    <!-- The engine composed with the headless MEF host like the GUI does -->
+    <ProjectReference Include="..\dnSpy.Debugger.Core\dnSpy.Debugger.Core.csproj" />
+    <ProjectReference Include="..\dnSpy.Debugger.DotNet.Core\dnSpy.Debugger.DotNet.Core.csproj" />
+    <ProjectReference Include="..\dnSpy.Debugger.DotNet.Mono.Core\dnSpy.Debugger.DotNet.Mono.Core.csproj" />
+    <ProjectReference Include="..\..\..\dnSpy\Roslyn\dnSpy.Roslyn.Core\dnSpy.Roslyn.Core.csproj" />
+    <ProjectReference Include="..\..\..\dnSpy\dnSpy.Core\dnSpy.Core.csproj" />
+    <ProjectReference Include="..\..\ILSpy.Decompiler\dnSpy.Decompiler.ILSpy.Core\dnSpy.Decompiler.ILSpy.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Compiled by the test and debugged with Mono -->
+    <EmbeddedResource Include="EvalDebuggee.cs" LogicalName="EvalDebuggee.cs" />
+  </ItemGroup>
+
+</Project>

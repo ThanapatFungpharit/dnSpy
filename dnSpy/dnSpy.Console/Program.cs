@@ -30,10 +30,12 @@ using System.Security;
 using System.Text;
 using dnlib.DotNet;
 using dnSpy.Console.Properties;
+using dnSpy.Composition;
 using dnSpy.Contracts.Decompiler;
 using dnSpy.Contracts.Text;
 using dnSpy.Contracts.Utilities;
 using dnSpy.Decompiler.MSBuild;
+using ExportProvider = Microsoft.VisualStudio.Composition.ExportProvider;
 
 namespace dnSpy_Console {
 	[Serializable]
@@ -173,6 +175,7 @@ namespace dnSpy_Console {
 		bool decompileBaml = true;
 		bool colorizeOutput;
 		bool sdkProject;
+		bool showHelp;
 		Guid projectGuid = Guid.NewGuid();
 		int numThreads;
 		int mdToken;
@@ -188,11 +191,11 @@ namespace dnSpy_Console {
 		string language = DecompilerConstants.LANGUAGE_CSHARP.ToString();
 		readonly DecompilationContext decompilationContext;
 		readonly ModuleContext moduleContext;
-		readonly AssemblyResolver assemblyResolver;
+		readonly ConsoleAssemblyResolver assemblyResolver;
 		readonly IBamlDecompiler? bamlDecompiler;
 		readonly HashSet<string> reservedOptions;
 #if NET
-		readonly dnSpy.MainApp.DotNetAssemblyLoader dotNetAssemblyLoader = new dnSpy.MainApp.DotNetAssemblyLoader(System.Runtime.Loader.AssemblyLoadContext.Default);
+		readonly DotNetAssemblyLoader dotNetAssemblyLoader = new DotNetAssemblyLoader(System.Runtime.Loader.AssemblyLoadContext.Default);
 #endif
 
 		static readonly char PATHS_SEP = Path.PathSeparator;
@@ -207,46 +210,47 @@ namespace dnSpy_Console {
 			userGacPaths = new List<string>();
 			gacFiles = new List<string>();
 			decompilationContext = new DecompilationContext();
-			moduleContext = ModuleDef.CreateModuleContext(); // Same as dnSpy.exe
-			assemblyResolver = (AssemblyResolver)moduleContext.AssemblyResolver;
+			// Same as ModuleDef.CreateModuleContext() (used by dnSpy.exe) but it also searches the .NET runtimes and reference assemblies
+			moduleContext = new ModuleContext();
+			assemblyResolver = new ConsoleAssemblyResolver(moduleContext);
+			moduleContext.AssemblyResolver = assemblyResolver;
+			moduleContext.Resolver = new Resolver(assemblyResolver);
 			assemblyResolver.EnableFrameworkRedirect = false; // Same as dnSpy.exe
 			assemblyResolver.FindExactMatch = true; // Same as dnSpy.exe
 			assemblyResolver.EnableTypeDefCache = true;
-			bamlDecompiler = TryLoadBamlDecompiler();
+			var exportProvider = CreateExportProvider();
+			bamlDecompiler = exportProvider.GetExportedValues<IBamlDecompiler>().FirstOrDefault();
 			decompileBaml = bamlDecompiler is not null;
 			reservedOptions = GetReservedOptions();
 			colorizeOutput = !Console.IsOutputRedirected;
 
-			var langs = new List<IDecompiler>();
-			langs.AddRange(GetAllLanguages());
-			langs.Sort((a, b) => a.OrderUI.CompareTo(b.OrderUI));
-			allLanguages = langs.ToArray();
+			// Same as DecompilerService but without its DummyDecompiler fallback so we can report that there are no languages
+			var langs = new List<IDecompiler>(exportProvider.GetExportedValues<IDecompiler>());
+			foreach (var creator in exportProvider.GetExportedValues<IDecompilerCreator>())
+				langs.AddRange(creator.Create());
+			allLanguages = langs.OrderBy(a => a.OrderUI).ToArray();
 		}
 
-		static IEnumerable<IDecompiler> GetAllLanguages() {
-			var asmNames = new string[] {
-				"dnSpy.Decompiler.ILSpy.Core",
+		// The decompilers and the BAML decompiler are composed by the same headless MEF host that dnSpy.Avalonia uses.
+		// It doesn't load extensions, read the user's settings (all options have their default values) or use a MEF cache.
+		static ExportProvider CreateExportProvider() {
+			var options = new MefHostOptions {
+				LoadExtensions = false,
+				UseCache = false,
+				ReadSettings = false,
 			};
-			foreach (var asmName in asmNames) {
-				foreach (var l in GetLanguagesInAssembly(asmName))
-					yield return l;
+			// On Windows the decompilers are extensions in the output dir, they're not referenced by this project
+			foreach (var asmName in partAssemblyNames) {
+				var asm = TryLoad(asmName);
+				if (asm is not null)
+					options.Assemblies.Add(asm);
 			}
+			return new MefHost(options).CreateExportProvider();
 		}
-
-		static IEnumerable<IDecompiler> GetLanguagesInAssembly(string asmName) {
-			var asm = TryLoad(asmName);
-			if (asm is not null) {
-				foreach (var type in asm.GetTypes()) {
-					if (!type.IsAbstract && !type.IsInterface && typeof(IDecompilerProvider).IsAssignableFrom(type)) {
-						var p = (IDecompilerProvider)Activator.CreateInstance(type)!;
-						foreach (var l in p.Create())
-							yield return l;
-					}
-				}
-			}
-		}
-
-		static IBamlDecompiler? TryLoadBamlDecompiler() => TryCreateType<IBamlDecompiler>("dnSpy.BamlDecompiler.x", "dnSpy.BamlDecompiler.BamlDecompiler");
+		static readonly string[] partAssemblyNames = new string[] {
+			"dnSpy.Decompiler.ILSpy.Core",
+			"dnSpy.BamlDecompiler.Core",
+		};
 
 		static Assembly? TryLoad(string asmName) {
 			try {
@@ -257,15 +261,13 @@ namespace dnSpy_Console {
 			return null;
 		}
 
-		static T? TryCreateType<T>(string asmName, string typeFullName) where T : class {
-			var asm = TryLoad(asmName);
-			var type = asm?.GetType(typeFullName);
-			return type is null ? default! : (T)Activator.CreateInstance(type)!;
-		}
-
 		public int Run(string[] args) {
 			try {
 				ParseCommandLine(args);
+				if (showHelp) {
+					PrintHelp();
+					return 0;
+				}
 				if (allLanguages.Length == 0)
 					throw new ErrorException(dnSpy_Console_Resources.NoLanguagesFound);
 				if (GetLanguageOrNull() is null)
@@ -317,7 +319,7 @@ namespace dnSpy_Console {
 			Console.WriteLine(dnSpy_Console_Resources.ExamplesHeader);
 			foreach (var info in helpInfos) {
 				Console.WriteLine("  " + progName + " " + info.CommandLine);
-				Console.WriteLine("      " + info.Description);
+				Console.WriteLine("      " + (isWindowsPathStyle ? info.Description : info.Description.Replace(@"C:\out\path", exampleOutPath)));
 			}
 		}
 
@@ -332,6 +334,7 @@ namespace dnSpy_Console {
 			}
 		}
 		static readonly UsageInfo[] usageInfos = new UsageInfo[] {
+			new UsageInfo("-h, --help", null, dnSpy_Console_Resources.CmdLineDescription_Help),
 			new UsageInfo("--sdk-project", null, dnSpy_Console_Resources.CmdLineDescription_SdkProject),
 			new UsageInfo("--asm-path", dnSpy_Console_Resources.CmdLinePath, dnSpy_Console_Resources.CmdLineDescription_AsmPath),
 			new UsageInfo("--user-gac", dnSpy_Console_Resources.CmdLinePath, dnSpy_Console_Resources.CmdLineDescription_UserGAC),
@@ -364,10 +367,13 @@ namespace dnSpy_Console {
 				Description = description;
 			}
 		}
+		static readonly bool isWindowsPathStyle = Path.DirectorySeparatorChar == '\\';
+		static readonly string exampleOutPath = isWindowsPathStyle ? @"C:\out\path" : "/out/path";
+		static readonly string exampleInPath = isWindowsPathStyle ? @"C:\some\path" : "/some/path";
 		static readonly HelpInfo[] helpInfos = new HelpInfo[] {
-			new HelpInfo(dnSpy_Console_Resources.ExampleDescription1, @"-o C:\out\path C:\some\path"),
-			new HelpInfo(dnSpy_Console_Resources.ExampleDescription2, @"-o C:\out\path -r C:\some\path"),
-			new HelpInfo(dnSpy_Console_Resources.ExampleDescription3, @"-o C:\out\path C:\some\path\*.dll"),
+			new HelpInfo(dnSpy_Console_Resources.ExampleDescription1, $"-o {exampleOutPath} {exampleInPath}"),
+			new HelpInfo(dnSpy_Console_Resources.ExampleDescription2, $"-o {exampleOutPath} -r {exampleInPath}"),
+			new HelpInfo(dnSpy_Console_Resources.ExampleDescription3, $"-o {exampleOutPath} {Path.Combine(exampleInPath, "*.dll")}"),
 			new HelpInfo(dnSpy_Console_Resources.ExampleDescription4, @"--md 0x06000123 file.dll"),
 			new HelpInfo(dnSpy_Console_Resources.ExampleDescription5, @"-t system.int32 --gac-file ""mscorlib, Version=4.0.0.0"""),
 		};
@@ -404,7 +410,15 @@ namespace dnSpy_Console {
 			}
 		}
 
-		string GetProgramBaseName() => GetBaseName(Environment.GetCommandLineArgs()[0]);
+		string GetProgramBaseName() {
+#if NET
+			// GetCommandLineArgs()[0] is dnSpy.Console.dll, use the apphost unless we were started by 'dotnet dnSpy.Console.dll'
+			var processPath = Environment.ProcessPath;
+			if (processPath is not null && !StringComparer.OrdinalIgnoreCase.Equals(Path.GetFileNameWithoutExtension(processPath), "dotnet"))
+				return GetBaseName(processPath);
+#endif
+			return GetBaseName(Environment.GetCommandLineArgs()[0]);
+		}
 
 		string GetBaseName(string name) {
 			int index = name.LastIndexOf(Path.DirectorySeparatorChar);
@@ -447,6 +461,7 @@ namespace dnSpy_Console {
 			"md",
 			"gac-file",
 			"project-guid",
+			"help",
 		};
 
 		void ParseCommandLine(string[] args) {
@@ -476,6 +491,12 @@ namespace dnSpy_Console {
 					case "--":
 						canParseCommands = false;
 						break;
+
+					case "-h":
+					case "-?":
+					case "--help":
+						showHelp = true;
+						return;
 
 					case "-r":
 					case "--recursive":
@@ -848,7 +869,7 @@ namespace dnSpy_Console {
 			var oldFindExactMatch = assemblyResolver.FindExactMatch;
 			assemblyResolver.FindExactMatch = false;
 			foreach (var asmName in gacFiles) {
-				var asm = assemblyResolver.Resolve(new AssemblyNameInfo(asmName), null);
+				var asm = ((IAssemblyResolver)assemblyResolver).Resolve(new AssemblyNameInfo(asmName), null);
 				if (asm is null)
 					throw new ErrorException(string.Format(dnSpy_Console_Resources.CouldNotResolveGacFileX, asmName));
 				yield return CreateProjectModuleOptions(asm.ManifestModule);
@@ -958,7 +979,7 @@ namespace dnSpy_Console {
 
 		ProjectModuleOptions CreateProjectModuleOptions(ModuleDef mod) {
 			mod.EnableTypeDefFindCache = true;
-			((AssemblyResolver)moduleContext.AssemblyResolver).AddToCache(mod);
+			assemblyResolver.AddToCache(mod);
 			AddSearchPath(Path.GetDirectoryName(mod.Location)!);
 			var proj = new ProjectModuleOptions(mod, GetLanguage(), decompilationContext);
 			proj.DontReferenceStdLib = !addCorlibRef;

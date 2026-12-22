@@ -7,6 +7,10 @@
         - DnSpyRoslyn.props
     NOTE: Update the ABOVE files when TargetFrameworks is updated -->
     <TargetFrameworks>net48;net10.0-windows</TargetFrameworks>
+    <!-- Projects that also target plain net10.0 so dnSpy.Console and dnSpy.Avalonia run on Linux/macOS -->
+    <DnSpyCrossPlatformProjects>;dnSpy.Debugger.DotNet.Mono.Core;Mono.Debugger.Soft;dnSpy.Roslyn.Core;dnSpy.AsmEditor.Core;dnSpy.BamlDecompiler.Core;dnSpy.Contracts.DnSpy.Core;dnSpy.Core;dnSpy.Console;dnSpy.Contracts.Logic;dnSpy.Decompiler;dnSpy.Decompiler.ILSpy.Core;ICSharpCode.Decompiler;ICSharpCode.NRefactory;ICSharpCode.NRefactory.CSharp;ICSharpCode.NRefactory.VB;dnSpy.Contracts.Debugger;dnSpy.Contracts.Debugger.DotNet;dnSpy.Contracts.Debugger.DotNet.CorDebug;dnSpy.Contracts.Debugger.DotNet.Mono;dnSpy.Debugger.DotNet.Metadata;dnSpy.Debugger.DotNet.Interpreter;dnSpy.Debugger.Core;dnSpy.Debugger.DotNet.Core;dnSpy.Debugger.DotNet.CorDebug.Core;</DnSpyCrossPlatformProjects>
+    <DnSpyCrossPlatformTfm>net10.0</DnSpyCrossPlatformTfm>
+    <TargetFrameworks Condition=" $(DnSpyCrossPlatformProjects.Contains(';$(MSBuildProjectName);')) ">$(TargetFrameworks);$(DnSpyCrossPlatformTfm)</TargetFrameworks>
     <IsDotNetFramework>false</IsDotNetFramework>
     <IsDotNet>false</IsDotNet>
     <IsSelfContainedDotNet>false</IsSelfContainedDotNet>
@@ -41,25 +45,32 @@
 
     <!-- AD0001: buggy Roslyn analyzer(s) crash, disable that warning -->
     <!-- WFAC010,WFO0003: Prevent warning about app.manifest properties -->
-    <NoWarn>NU1701;AD0001;WFAC010;NETSDK1189;WFO0003</NoWarn>
+    <!-- VSMEF016: Warning about lack of source-generated metadata types in referenced assemblies -->
+    <NoWarn>NU1701;AD0001;WFAC010;NETSDK1189;WFO0003;VSMEF016</NoWarn>
     <NoWarn Condition=" '$(IsDotNetFramework)' == 'true' ">$(NoWarn);CS8767</NoWarn>
+    <!-- NETSDK1106: WindowsDesktop SDK projects don't use WPF/WinForms when targeting the cross-platform TFM -->
+    <NoWarn Condition=" '$(TargetFramework)' == '$(DnSpyCrossPlatformTfm)' ">$(NoWarn);NETSDK1106</NoWarn>
 
     <!-- Update app.config whenever some of these versions change (eg. dnlib version) -->
     <DiaSymReaderVersion>1.7.0</DiaSymReaderVersion>
     <DnlibVersion>4.5.0</DnlibVersion>
-    <IcedVersion>1.21.0</IcedVersion>
+    <IcedVersion>1.22.0</IcedVersion>
     <MSBuildNuGetVersion>17.12.50</MSBuildNuGetVersion>
     <MSDiagRuntimeVersion>1.1.142101</MSDiagRuntimeVersion>
-    <MSVSCompositionVersion>17.13.41</MSVSCompositionVersion>
+    <!-- 1.x can't load the Linux/macOS DAC -->
+    <MSDiagRuntimeVersionCrossPlatform>3.1.512801</MSDiagRuntimeVersionCrossPlatform>
+    <MSVSCompositionVersion>18.9.99</MSVSCompositionVersion>
     <MSVSIntellisenseVersion>15.5.27130</MSVSIntellisenseVersion>
     <MSVSTextVersion>15.5.27130</MSVSTextVersion>
     <NewtonsoftJsonVersion>13.0.4</NewtonsoftJsonVersion>
     <OokiiDialogsWpfVersion>5.0.1</OokiiDialogsWpfVersion>
-    <RoslynVersion>5.9.0</RoslynVersion>
-    <NuGetVersion>7.9.0</NuGetVersion>
-    <DbgShimVersion>9.0.661903</DbgShimVersion>
-    <DotNetPackageVersion>10.0.11</DotNetPackageVersion>
+    <RoslynVersion>5.12.0</RoslynVersion>
+    <NuGetVersion>8.0.1</NuGetVersion>
+    <DbgShimVersion>10.0.750501</DbgShimVersion>
+    <DotNetPackageVersion>10.0.15</DotNetPackageVersion>
     <MessagePackVersion>2.5.302</MessagePackVersion>
+    <AvaloniaVersion>12.1.4</AvaloniaVersion>
+    <AvaloniaEditVersion>12.0.0</AvaloniaEditVersion>
   </PropertyGroup>
 
   <Import Project="$(MSBuildThisFileDirectory)Build\ConvertToNetstandardReferences\ConvertToNetstandardReferences.tasks" Condition=" '$(IsDotNet)' == 'true' " />

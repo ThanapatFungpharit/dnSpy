@@ -576,15 +576,6 @@ namespace dnSpy.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Bookmark{0}.
-        /// </summary>
-        public static string BookmarkDefaultName {
-            get {
-                return ResourceManager.GetString("BookmarkDefaultName", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Export all bookmarks matching the current search criteria.
         /// </summary>
         public static string Bookmarks_ExportMatchingBookmarks_ToolTip {
@@ -1287,15 +1278,6 @@ namespace dnSpy.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The method is not optimized.
-        /// </summary>
-        public static string Disassembly_MethodIsNotOptimized {
-            get {
-                return ResourceManager.GetString("Disassembly_MethodIsNotOptimized", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Disassembly.
         /// </summary>
         public static string Disassembly_TabTitle {
@@ -1691,6 +1673,15 @@ namespace dnSpy.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Restore assemblies on startup.
+        /// </summary>
+        public static string DisplaySettings_RestoreAssemblies {
+            get {
+                return ResourceManager.GetString("DisplaySettings_RestoreAssemblies", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Restore tabs at startup.
         /// </summary>

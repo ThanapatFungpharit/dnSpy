@@ -19,7 +19,11 @@
 
 using System.Collections.Generic;
 using dnSpy.Contracts.Extension;
+using dnSpy.Debugger.DotNet.Mono.Impl;
 using dnSpy.Debugger.DotNet.Mono.Properties;
+
+// The Mono engine is exported by dnSpy.Debugger.DotNet.Mono.Core so hosts without a UI can use it
+[assembly: ExtensionPartsAssembly(typeof(DbgEngineImpl))]
 
 namespace dnSpy.Debugger.DotNet.Mono {
 	[ExportExtension]
@@ -28,7 +32,7 @@ namespace dnSpy.Debugger.DotNet.Mono {
 			get { yield return "Themes/wpf.styles.templates.xaml"; }
 		}
 
-		public ExtensionInfo ExtensionInfo => new ExtensionInfo {
+		public ExtensionInfo ExtensionInfo => field ??= new ExtensionInfo {
 			ShortDescription = string.Format(dnSpy_Debugger_DotNet_Mono_Resources.Plugin_ShortDescription, "Mono, Unity"),
 		};
 

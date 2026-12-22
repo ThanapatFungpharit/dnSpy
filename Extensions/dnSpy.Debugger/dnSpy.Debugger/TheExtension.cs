@@ -19,7 +19,11 @@
 
 using System.Collections.Generic;
 using dnSpy.Contracts.Extension;
+using dnSpy.Debugger.Impl;
 using dnSpy.Debugger.Properties;
+
+// The debugger engine is exported by dnSpy.Debugger.Core so hosts without a UI can use it
+[assembly: ExtensionPartsAssembly(typeof(DbgManagerImpl))]
 
 namespace dnSpy.Debugger {
 	[ExportExtension]
@@ -28,7 +32,7 @@ namespace dnSpy.Debugger {
 			get { yield return "Themes/wpf.styles.templates.xaml"; }
 		}
 
-		public ExtensionInfo ExtensionInfo => new ExtensionInfo {
+		public ExtensionInfo ExtensionInfo => field ??= new ExtensionInfo {
 			ShortDescription = dnSpy_Debugger_Resources.Plugin_ShortDescription,
 		};
 
