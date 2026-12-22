@@ -59,13 +59,13 @@
     <MSDiagRuntimeVersion>1.1.142101</MSDiagRuntimeVersion>
     <!-- 1.x can't load the Linux/macOS DAC -->
     <MSDiagRuntimeVersionCrossPlatform>3.1.512801</MSDiagRuntimeVersionCrossPlatform>
-    <MSVSCompositionVersion>18.9.89</MSVSCompositionVersion>
+    <MSVSCompositionVersion>18.9.99</MSVSCompositionVersion>
     <MSVSIntellisenseVersion>15.5.27130</MSVSIntellisenseVersion>
     <MSVSTextVersion>15.5.27130</MSVSTextVersion>
     <NewtonsoftJsonVersion>13.0.4</NewtonsoftJsonVersion>
     <OokiiDialogsWpfVersion>5.0.1</OokiiDialogsWpfVersion>
     <RoslynVersion>5.12.0</RoslynVersion>
-    <NuGetVersion>8.0.0</NuGetVersion>
+    <NuGetVersion>8.0.1</NuGetVersion>
     <DbgShimVersion>10.0.750501</DbgShimVersion>
     <DotNetPackageVersion>10.0.15</DotNetPackageVersion>
     <MessagePackVersion>2.5.302</MessagePackVersion>

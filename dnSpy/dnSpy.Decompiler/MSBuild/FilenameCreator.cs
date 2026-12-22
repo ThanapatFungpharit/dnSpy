@@ -74,9 +74,9 @@ namespace dnSpy.Decompiler.MSBuild {
 		}
 
 		string StripDefaultNamespace(string name) {
-			if (defaultNamespace.Equals(name))
+			if (defaultNamespace.Equals(name, StringComparison.Ordinal))
 				return string.Empty;
-			if (name.StartsWith(defaultNamespace + "."))
+			if (name.StartsWith(defaultNamespace + ".", StringComparison.Ordinal))
 				return name.Substring(defaultNamespace.Length + 1);
 			return name;
 		}
@@ -90,10 +90,14 @@ namespace dnSpy.Decompiler.MSBuild {
 			fileExt = FilenameUtils.CleanName(fileExt);
 			string tempName = string.Empty;
 			for (int i = 0; i < parts.Length; i++) {
-				var part = parts[i];
 				int maxLen = i == parts.Length - 1 ? MaxNameLength : MaxDirNameLength;
-				tempName = Path.Combine(tempName, FixLongName(FilenameUtils.CleanName(part), maxLen));
+				var part = FixLongName(FilenameUtils.CleanName(parts[i]), maxLen);
+				if (part.Trim(' ', '.').Length == 0)
+					continue;
+				tempName = Path.Combine(tempName, part);
 			}
+			if (tempName.Length == 0)
+				tempName = "unnamed";
 			tempName = Path.Combine(baseDir, tempName);
 			var newName = tempName + fileExt;
 			if (usedNames.Contains(newName)) {
@@ -118,7 +122,10 @@ namespace dnSpy.Decompiler.MSBuild {
 		}
 
 		string Create(string name) {
-			name = Path.Combine(baseDir, FixLongName(FilenameUtils.CleanName(name), MaxNameLength));
+			name = FixLongName(FilenameUtils.CleanName(name), MaxNameLength);
+			if (name.Trim(' ', '.').Length == 0)
+				name = "unnamed";
+			name = Path.Combine(baseDir, name);
 			if (usedNames.Contains(name)) {
 				var tempName = name;
 				for (int i = 2; ; i++) {
