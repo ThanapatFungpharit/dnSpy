@@ -169,7 +169,9 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 
 			if (thread.Runtime.RuntimeKindGuid == PredefinedDbgRuntimeKindGuids.DotNet_Guid && thread.Runtime.Guid != PredefinedDbgRuntimeGuids.DotNetMono_Guid) {
 				var threads = thread.Runtime.Threads;
-				check($"{name}: the DAC knows the managed thread id ({string.Join(", ", threads.Select(a => $"{a.Kind}/{a.ManagedId}/{a.UIName}"))})", thread.ManagedId == 1);
+				// It's not always 1 on Windows
+				var expectedId = Evaluate("System.Environment.CurrentManagedThreadId");
+				check($"{name}: the DAC knows the managed thread id ({expectedId}: {string.Join(", ", threads.Select(a => $"{a.Kind}/{a.ManagedId}/{a.UIName}"))})", thread.ManagedId?.ToString() == expectedId);
 			}
 
 			CheckExpression(name, "person.Name", "\"dnSpy\"");
@@ -245,11 +247,13 @@ namespace dnSpy.Debugger.DotNet.CorDebug.SmokeTest {
 			return result;
 		});
 
+		string Evaluate(string expression) => WithFrame((evalInfo, language) => {
+			var res = language.ValueNodeFactory.Create(evalInfo, expression, DbgValueNodeEvaluationOptions.None, DbgEvaluationOptions.Expression, null);
+			return FormatValue(evalInfo, res.ValueNode);
+		});
+
 		void CheckExpression(string name, string expression, string? expected) {
-			var value = WithFrame((evalInfo, language) => {
-				var res = language.ValueNodeFactory.Create(evalInfo, expression, DbgValueNodeEvaluationOptions.None, DbgEvaluationOptions.Expression, null);
-				return FormatValue(evalInfo, res.ValueNode);
-			});
+			var value = Evaluate(expression);
 			if (expected is null)
 				check($"{name}: '{expression}' is an error ({value})", value.StartsWith("error: ", StringComparison.Ordinal));
 			else
