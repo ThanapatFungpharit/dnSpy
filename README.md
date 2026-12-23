@@ -42,23 +42,23 @@ The GUI requires Windows (see [Running the GUI with Wine](#running-the-gui-with-
 ```sh
 git clone --recursive https://github.com/dnSpyEx/dnSpy.git
 cd dnSpy
-./build.sh
+make
 dnSpy/dnSpy/bin/Release/net10.0/dnSpy.Console -o out MyApp.dll
 ```
 
-`./build.sh` builds a framework dependent `dnSpy.Console` that needs the .NET 10 runtime. If that runtime isn't in your default .NET install (eg. you installed the SDK to `~/.dotnet`), run it with `DOTNET_ROOT` pointing at that install.
+`make` builds a framework dependent `dnSpy.Console` that needs the .NET 10 runtime. If that runtime isn't in your default .NET install (eg. you installed the SDK to `~/.dotnet`), run it with `DOTNET_ROOT` pointing at that install.
 
 To get a self-contained build that runs without .NET installed, publish it for one or more [runtime identifiers](https://learn.microsoft.com/dotnet/core/rid-catalog). With no runtime identifier it publishes for the current OS and architecture.
 
 ```sh
-./build.sh publish                      # current OS/arch, eg. linux-x64
-./build.sh publish linux-arm64 osx-arm64 win-x64
+make publish                            # current OS/arch, eg. linux-x64
+make publish RID="linux-arm64 osx-arm64 win-x64"
 dnSpy/dnSpy/bin/Release/net10.0/linux-x64/publish/dnSpy.Console -o out MyApp.dll
 ```
 
 On Windows use `./build.ps1 console -Rid win-x64,win-arm64`. Publish `osx-*` on macOS, the SDK can only sign the executable there and macOS on Apple silicon won't run unsigned executables. On Linux the self-contained build needs `libstdc++` and ICU (eg. `apk add libstdc++ icu-libs` on Alpine, use the `linux-musl-*` runtime identifiers there). The CI uploads self-contained builds as `dnSpy-console-<rid>` artifacts, and a framework dependent build as `dnSpy-console-net`.
 
-`./build.sh all` builds the whole solution, including the Windows-only GUI targets (they compile on Linux but don't run there).
+`make all` builds the whole solution, including the Windows-only GUI targets (they compile on Linux but don't run there).
 
 Decompiling BAML to XAML needs the WPF assemblies (`PresentationFramework`, `PresentationCore`, `WindowsBase`), which aren't installed on Linux or macOS. `dnSpy.Console` finds their reference assemblies automatically in the .NET SDK's `packs/Microsoft.WindowsDesktop.App.Ref` folder or the NuGet cache (`microsoft.windowsdesktop.app.ref`, and `microsoft.netframework.referenceassemblies.net4*` for .NET Framework assemblies), which are there after building dnSpy. It also resolves the installed .NET runtime assemblies. If they're somewhere else, use `--asm-path`:
 
@@ -83,12 +83,12 @@ To work in JetBrains Rider, open `dnSpy.slnx` and use the shared `dnSpy.Console 
 `dnSpy.Avalonia --help` lists the command line options, eg. `--select T:MyApp.Program MyApp.dll`.
 
 ```sh
-./build.sh avalonia
+make avalonia
 dnSpy/dnSpy/bin/Release/net10.0/dnSpy.Avalonia MyApp.dll
-./build.sh avalonia-publish             # self-contained, eg. dnSpy/dnSpy/bin/Release/net10.0/linux-x64/publish/dnSpy.Avalonia
+make avalonia-publish                   # self-contained, eg. dnSpy/dnSpy/bin/Release/net10.0/linux-x64/publish/dnSpy.Avalonia
 ```
 
-`dnSpy.Avalonia` loads its own extensions, not the WPF ones (`*.x.dll`). An extension is a `net10.0` class library whose filename ends in `.ax.dll` (eg. `<AssemblyName>MyExtension.ax</AssemblyName>`) that doesn't reference WPF or `dnSpy.Contracts.DnSpy`. Put it (and its dependencies that aren't in the app dir) in the app dir's `Extensions` dir or a subdir of it, or in the user's `Extensions` dir (eg. `~/.config/dnSpy/Extensions` on Linux). It can export the UI-independent MEF parts from `dnSpy.Contracts.DnSpy.Core` / `dnSpy.Contracts.Logic` (eg. `IDecompilerCreator`, `IDsDocumentProvider`, `IExtension`, `IAutoLoaded`, settings) and add commands to the main menu and the tree view / code viewer context menus with `[ExportMenuCommand]` and `IMenuCommand` from `dnSpy.Contracts.Avalonia`. Extensions that fail to load are listed in a message box and on stderr. See [Example3.Avalonia.Extension](Extensions/Examples/Example3.Avalonia.Extension); `./build.sh avalonia` builds it into `dnSpy/dnSpy/bin/Release/net10.0/Extensions`.
+`dnSpy.Avalonia` loads its own extensions, not the WPF ones (`*.x.dll`). An extension is a `net10.0` class library whose filename ends in `.ax.dll` (eg. `<AssemblyName>MyExtension.ax</AssemblyName>`) that doesn't reference WPF or `dnSpy.Contracts.DnSpy`. Put it (and its dependencies that aren't in the app dir) in the app dir's `Extensions` dir or a subdir of it, or in the user's `Extensions` dir (eg. `~/.config/dnSpy/Extensions` on Linux). It can export the UI-independent MEF parts from `dnSpy.Contracts.DnSpy.Core` / `dnSpy.Contracts.Logic` (eg. `IDecompilerCreator`, `IDsDocumentProvider`, `IExtension`, `IAutoLoaded`, settings) and add commands to the main menu and the tree view / code viewer context menus with `[ExportMenuCommand]` and `IMenuCommand` from `dnSpy.Contracts.Avalonia`. Extensions that fail to load are listed in a message box and on stderr. See [Example3.Avalonia.Extension](Extensions/Examples/Example3.Avalonia.Extension); `make avalonia` builds it into `dnSpy/dnSpy/bin/Release/net10.0/Extensions`.
 
 ### Cross-platform debugger (preview)
 
@@ -101,7 +101,7 @@ It has been tested on Linux x64. macOS and Unity games haven't been tested, see 
 The engine is split from the WPF UI into the `dnSpy.Debugger*.Core` projects and `dnSpy.Roslyn.Core`, which also target `net10.0`. On `net10.0` the CorDebug COM interfaces use source generated COM (`[GeneratedComInterface]`) instead of `[ComImport]`, and .NET programs are launched on Linux and macOS through dbgshim. The engine (`DbgManager`) also runs without a UI:
 
 ```sh
-./build.sh debugger-test
+make debugger-test
 ```
 
 This launches .NET programs under the debugger, attaches to a running program, hits breakpoints, steps and evaluates C# expressions. Set `DNSPY_TEST_MONO` to the path of a `mono` executable to also test the Mono engine. CI runs it too, without Mono.

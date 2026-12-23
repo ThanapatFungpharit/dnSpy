@@ -4,12 +4,12 @@ Work to make dnSpy run on Linux and macOS: the cross-platform `dnSpy.Console`, t
 
 ## Done
 
-- [x] Cross-platform `dnSpy.Console` (`net10.0`), self-contained publishing for Linux/macOS/Windows (`./build.sh publish`, `./build.ps1 console`) and CI for each runtime identifier
+- [x] Cross-platform `dnSpy.Console` (`net10.0`), self-contained publishing for Linux/macOS/Windows (`make publish`, `./build.ps1 console`) and CI for each runtime identifier
 - [x] BAML/XAML output in the CLI (`dnSpy.BamlDecompiler.Core`)
 - [x] UI-independent core extraction, phases 1-5 (contracts, implementations, headless MEF host, decompiler MEF glue, decompiler output)
 - [x] Phase 5b: debug info, brace pair, block structure, line separator and reference data without the UI
 - [x] Phase 6: UI-free settings contracts moved to `dnSpy.Contracts.DnSpy.Core`
-- [x] `dnSpy.Avalonia` browser, code editing, hex editor and most AsmEditor dialogs, with a headless smoke test (`./build.sh avalonia-test`)
+- [x] `dnSpy.Avalonia` browser, code editing, hex editor and most AsmEditor dialogs, with a headless smoke test (`make avalonia-test`)
 - [x] Edit-code compile fix (CS8055, `SourceText` needs an encoding for PDB emit)
 - [x] Shared Rider run configurations in `.run/`
 - [x] `dnSpy.Avalonia` tabs, search, analyzer and extension loading (`*.ax.dll`, `dnSpy.Contracts.Avalonia` menu commands, `Example3.Avalonia.Extension`)
@@ -20,7 +20,7 @@ Work to make dnSpy run on Linux and macOS: the cross-platform `dnSpy.Console`, t
 - [x] `dnSpy.Avalonia` Save All shows the Save Module dialog (one module) or the Save Modules dialog with each module's options (several modules)
 - [x] Decompiler bug: null comparisons of types with user-defined `==`/`!=` (eg. `UTF8String`) decompiled to an ambiguous `utf8 == null` (CS9342). They're now `(object)utf8 == null`.
 - [x] `dnSpy.Console` runs on the shared MEF host (no MEF cache, ~0.2-0.4 s slower startup)
-- [x] README documents the cross-platform debugger engine and `./build.sh debugger-test`
+- [x] README documents the cross-platform debugger engine and `make debugger-test`
 - [x] Decompiler submodule points at the fork with the null-comparison fix (README explains `git submodule sync` for existing clones)
 - [x] Text spans, stage 3: the obsolete VS `Span` members (`TextReference.Span`, `SpanData.Span`, the `Span` constructors and `Find`/`Add`/`ToTextReference` overloads) and the `Microsoft.VisualStudio.Text.Data` reference are gone from `dnSpy.Contracts.DnSpy.Core`. Breaking change for extensions; WPF code converts with `ToVsSpan()`/`ToDsTextSpan()` from `dnSpy.Contracts.DnSpy`.
 
@@ -37,8 +37,8 @@ Work to make dnSpy run on Linux and macOS: the cross-platform `dnSpy.Console`, t
 - [x] Debugger: launch/attach, breakpoints, stepping and evaluation in `dnSpy.Avalonia` (see its `Debugger` folder)
   - [x] COM wrappers: the `dndbg/COM` interfaces compile with `[GeneratedComInterface]` when `DNSPY_COMWRAPPERS` is defined (`dnSpy.Debugger.DotNet.CorDebug.Core`, net10.0) and with `[ComImport]` in the WPF debugger. Linux/macOS launch via dbgshim's `CreateProcessForLaunch`/`RegisterForRuntimeStartup`.
   - [x] Engine split from the UI: `dnSpy.Debugger.Core`, `dnSpy.Debugger.DotNet.Core`, `dnSpy.Debugger.DotNet.CorDebug.Core`, `dnSpy.Debugger.DotNet.Mono.Core` and `dnSpy.Roslyn.Core` (net48, net10.0-windows, net10.0) have the engines and the C#/VB evaluators, the WPF projects only have the UI and export the engine with `ExtensionPartsAssembly`
-  - [x] `./build.sh debugger-test` runs the engine without a UI: launch, attach, detach, breakpoints, stepping, call stack, locals and C# expressions. It also debugs a Mono program if `DNSPY_TEST_MONO` is the path of a `mono` executable (it's skipped in the CI).
-  - [x] GUI: start and attach dialogs, breakpoints (conditions, hit counts, filters, tracepoints), Locals, Autos, Watch, Static Fields, Call Stack, Threads, Modules, Processes, Exception Settings, Output and the debugger options. `./build.sh avalonia-test` debugs a .NET program with the real window.
+  - [x] `make debugger-test` runs the engine without a UI: launch, attach, detach, breakpoints, stepping, call stack, locals and C# expressions. It also debugs a Mono program if `DNSPY_TEST_MONO` is the path of a `mono` executable (it's skipped in the CI).
+  - [x] GUI: start and attach dialogs, breakpoints (conditions, hit counts, filters, tracepoints), Locals, Autos, Watch, Static Fields, Call Stack, Threads, Modules, Processes, Exception Settings, Output and the debugger options. `make avalonia-test` debugs a .NET program with the real window.
   - [x] In-memory and dynamic modules are added to the document tree (`DbgInMemoryModuleServiceImpl`)
   - [x] ClrMD 3 (the DAC features work on Linux) and reading the debuggee's memory through the debug engine when the OS doesn't allow it (macOS)
   - [x] Module Breakpoints, Memory 1-4 and Watch 1-4 windows, breakpoint import/export and object ids

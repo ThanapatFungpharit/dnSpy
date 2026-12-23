@@ -114,7 +114,7 @@ jobs:
 
       - name: Publish dnSpy.Console (${{matrix.rid}})
         if: runner.os != 'Windows'
-        run: ./build.sh publish ${{matrix.rid}}
+        run: make publish RID=${{matrix.rid}}
 
       - name: Publish dnSpy.Console (${{matrix.rid}})
         if: runner.os == 'Windows'
@@ -156,7 +156,7 @@ jobs:
           dotnet-quality: ga
 
       - name: Build dnSpy.Console (net10.0)
-        run: ./build.sh console
+        run: make console
 
       - name: Smoke test
         run: |
@@ -173,13 +173,13 @@ jobs:
 
       # After the upload so the dnSpy-console-net artifact doesn't include it
       - name: Build dnSpy.Avalonia (net10.0)
-        run: ./build.sh avalonia
+        run: make avalonia
 
       - name: Smoke test dnSpy.Avalonia
-        run: ./build.sh avalonia-test --screenshots avalonia-screenshots
+        run: make avalonia-test ARGS="--screenshots avalonia-screenshots"
 
       - name: Test the cross-platform debugger engine
-        run: ./build.sh debugger-test
+        run: make debugger-test
 
       - uses: actions/upload-artifact@v7.0.2
         if: failure()
@@ -198,6 +198,7 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
 
+    # Doesn't use the Makefile since this also runs on Windows
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -210,12 +211,12 @@ jobs:
 
       - name: Test the cross-platform debugger engine
         shell: bash
-        run: ./build.sh debugger-test
+        run: dotnet run -v:m -c Release -f net10.0 --project Extensions/dnSpy.Debugger/dnSpy.Debugger.DotNet.CorDebug.SmokeTest
 
       - name: Smoke test dnSpy.Avalonia
         if: always()
         shell: bash
-        run: ./build.sh avalonia-test --screenshots avalonia-screenshots
+        run: dotnet run -v:m -c Release -f net10.0 --project dnSpy/dnSpy.Avalonia.SmokeTest -- --screenshots avalonia-screenshots
 
       - uses: actions/upload-artifact@v7.0.2
         if: failure()

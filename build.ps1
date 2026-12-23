@@ -110,7 +110,7 @@ function Publish-Console {
 
 	# The SDK can't sign osx-* apphosts on Windows and macOS on Apple silicon refuses to run unsigned executables
 	if ($rid.StartsWith('osx-')) {
-		Write-Warning "$rid should be published on macOS (./build.sh publish $rid) so dnSpy.Console gets signed"
+		Write-Warning "$rid should be published on macOS (make publish RID=$rid) so dnSpy.Console gets signed"
 	}
 
 	dotnet publish -v:m -c $configuration -f $cross_platform_tfm -r $rid --self-contained dnSpy\dnSpy.Console\dnSpy.Console.csproj
