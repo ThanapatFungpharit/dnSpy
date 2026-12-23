@@ -58,6 +58,7 @@ namespace dnSpy.Avalonia {
 			decompilerComboBox.SelectedItem = host.DecompilerService.Decompiler;
 			host.DecompilerService.DecompilerChanged += DecompilerService_DecompilerChanged;
 
+			InitializeStatusBar();
 			InitializeTabs();
 			InitializeEditing();
 			InitializeAnalyzer();
@@ -94,6 +95,7 @@ namespace dnSpy.Avalonia {
 			// Edited modules that haven't been saved
 			if (editService is not null && editService.ModifiedModules.Any())
 				Title = "*" + Title;
+			UpdateStatusBar();
 		}
 
 		internal void OpenFiles(IEnumerable<string> filenames, bool select) {
@@ -175,6 +177,8 @@ namespace dnSpy.Avalonia {
 				tab.ForwardStack.Clear();
 				if (tab.Node is not null && !IsInTree(tab.Node))
 					CloseDocumentTab(tab);
+				else
+					tab.UpdateHeader();
 			}
 			UpdateTitle();
 		}

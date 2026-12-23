@@ -206,6 +206,7 @@ namespace dnSpy.Avalonia.SmokeTest {
 			RunTest(nameof(TestSaveResources), TestSaveResources);
 			RunTest(nameof(TestSaveAll), TestSaveAll);
 			RunTest(nameof(TestTabs), TestTabs);
+			RunTest(nameof(TestLocation), TestLocation);
 			RunTest(nameof(TestAnalyzer), TestAnalyzer);
 			RunTest(nameof(TestSearch), TestSearch);
 			RunTest(nameof(TestExtensions), TestExtensions);

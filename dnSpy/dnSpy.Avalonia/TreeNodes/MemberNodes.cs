@@ -32,6 +32,8 @@ namespace dnSpy.Avalonia.TreeNodes {
 		public string Name { get; }
 		TypeDef[] types;
 
+		public IReadOnlyList<TypeDef> Types => types;
+
 		public NamespaceNode(TreeNodeContext context, string name, TypeDef[] types) : base(context) {
 			Name = name;
 			this.types = types;

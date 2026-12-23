@@ -38,13 +38,18 @@ namespace dnSpy.Avalonia {
 		public List<(TreeNode node, int caret)> ForwardStack { get; } = new List<(TreeNode node, int caret)>();
 		public CancellationTokenSource? DecompileCancellation { get; set; }
 		public Button CloseButton => header.CloseButton;
+		// The path to the node and the back and forward buttons
+		public LocationBar LocationBar { get; } = new LocationBar();
+		// Shown instead of the code if there's no node
+		public StartView StartView { get; } = new StartView();
 		readonly TabHeader header = new TabHeader(null);
 
 		public DocumentTab() {
 			Viewer = new CodeViewer();
+			DockPanel.SetDock(LocationBar, Dock.Top);
 			TabItem = new TabItem {
 				Header = header,
-				Content = Viewer,
+				Content = new Panel { Children = { new DockPanel { Children = { LocationBar, Viewer } }, StartView } },
 			};
 			UpdateHeader();
 		}
@@ -53,6 +58,8 @@ namespace dnSpy.Avalonia {
 			var text = Node?.ToString();
 			header.Title = string.IsNullOrEmpty(text) ? "New Tab" : text;
 			ToolTip.SetTip(TabItem, header.Title);
+			LocationBar.Update(Node, BackStack.Count != 0, ForwardStack.Count != 0);
+			StartView.IsVisible = Node is null;
 		}
 	}
 
@@ -67,7 +74,13 @@ namespace dnSpy.Avalonia {
 		internal TreeNode? CurrentNode => activeTab.Node;
 		internal IReadOnlyList<DocumentTab> DocumentTabs => documentTabs;
 
-		void InitializeTabs() => activeTab = AddDocumentTab();
+		void InitializeTabs() {
+			activeTab = AddDocumentTab();
+			treeModel.Roots.CollectionChanged += (s, e) => {
+				foreach (var tab in documentTabs)
+					UpdateStartView(tab);
+			};
+		}
 
 		DocumentTab AddDocumentTab() {
 			var tab = new DocumentTab();
@@ -75,6 +88,13 @@ namespace dnSpy.Avalonia {
 			InitializeCodeViewerDebugger(tab.Viewer);
 			tab.Viewer.ApplySettings(host.AppSettings);
 			tab.CloseButton.Click += (s, e) => CloseDocumentTab(tab);
+			tab.LocationBar.BackClicked += (s, e) => GoBack();
+			tab.LocationBar.ForwardClicked += (s, e) => GoForward();
+			tab.LocationBar.NodeClicked += (s, node) => SelectNode(node);
+			tab.StartView.OpenClicked += (s, e) => _ = OpenAsync();
+			tab.StartView.OpenRuntimeAssemblyClicked += (s, e) => OpenRuntimeAssembly_Click(s, new RoutedEventArgs());
+			tab.StartView.RecentFileClicked += (s, filename) => OpenFiles(new[] { filename }, select: true);
+			UpdateStartView(tab);
 			tab.TabItem.ContextMenu = CreateTabContextMenu(tab);
 			tab.TabItem.AddHandler(PointerReleasedEvent, (s, e) => {
 				if (e.InitialPressMouseButton == MouseButton.Middle) {
@@ -90,6 +110,8 @@ namespace dnSpy.Avalonia {
 			tabControl.Items.Insert(index, tab.TabItem);
 			return tab;
 		}
+
+		void UpdateStartView(DocumentTab tab) => tab.StartView.Update(treeModel.Roots.Count != 0, host.AppSettings.RecentFiles);
 
 		// The code viewer's context menu is created by the edit code, see InitializeEditing()
 		System.Func<ContextMenu>? editContextMenuFactory;

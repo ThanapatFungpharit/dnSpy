@@ -494,31 +494,9 @@ namespace dnSpy.Avalonia {
 
 		// The file offset and length of a method body or a field's initial value
 		(string filename, long offset, long length)? GetHexRange(IMemberDef? member) {
-			if (member?.Module is not ModuleDefMD module || GetHexFilename(FindDocument(module)) is not string filename)
+			if (FileLayout.GetData(member) is not { } data || GetHexFilename(FindDocument(member!.Module)) is not string filename)
 				return null;
-			var peImage = module.Metadata.PEImage;
-			if (!peImage.IsFileImageLayout)
-				return null;
-			switch (member) {
-			case MethodDef method when method.RVA != 0:
-				long offset = (long)peImage.ToFileOffset(method.RVA);
-				var reader = peImage.CreateReader();
-				if (offset >= reader.Length)
-					return null;
-				reader.Position = (uint)offset;
-				byte b = reader.ReadByte();
-				// Tiny header: 1 byte, else a fat header (code size is at offset 4)
-				if ((b & 3) == 2)
-					return (filename, offset, 1 + (b >> 2));
-				if (offset + 12 > reader.Length)
-					return (filename, offset, 1);
-				reader.Position = (uint)offset + 4;
-				return (filename, offset, 12 + reader.ReadUInt32());
-			case FieldDef field when field.RVA != 0:
-				return (filename, (long)peImage.ToFileOffset(field.RVA), Math.Max(1, field.InitialValue?.Length ?? 1));
-			default:
-				return null;
-			}
+			return (filename, data.offset, data.length);
 		}
 
 		void OpenHexEditorForSelection(bool fromCodeViewer, bool showMember) {

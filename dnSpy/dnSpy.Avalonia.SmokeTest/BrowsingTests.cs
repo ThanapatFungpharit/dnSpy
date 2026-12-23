@@ -20,10 +20,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using dnlib.DotNet;
+using dnSpy.Avalonia.Controls;
 using dnSpy.Avalonia.Dialogs;
 using dnSpy.Avalonia.TreeNodes;
 using dnSpy.Avalonia.UI;
@@ -32,6 +35,76 @@ using dnSpy.Contracts.Decompiler;
 namespace dnSpy.Avalonia.SmokeTest {
 	// Options, find, go to, reload, lists, saved tabs and project export
 	sealed partial class Program {
+		// The path above the code, the file map, the token/RVA/offset buttons and the view shown in empty tabs
+		void TestLocation() {
+			var utf8 = DnlibModule?.Find("dnlib.DotNet.UTF8String", false);
+			var method = utf8?.FindMethod("IsNullOrEmpty");
+			if (utf8 is null || method is null || !window.SelectReference(utf8)) {
+				Check("UTF8String can be selected", false);
+				return;
+			}
+			WaitFor(() => window.CurrentNode?.Reference == utf8 && window.FileMap.Marks.Count != 0);
+			Check("the file map marks the type's methods", window.FileMap.Marks.Count == utf8.Methods.Count(a => a.RVA != 0));
+			window.SelectReference(method);
+			WaitFor(() => window.CurrentNode?.Reference == method && window.FileMap.Marks.Count == 1);
+			var tab = window.DocumentTabs.First(a => a.Viewer == code);
+			var bar = tab.LocationBar;
+			Check("the path has the module, namespace, type and method", bar.PathNodes.Count == 4 && bar.PathNodes[2].Reference == utf8 && bar.PathNodes[3].Reference == method);
+			Check("the empty tab view is hidden", !tab.StartView.IsVisible);
+
+			var layout = window.FileMap.Layout;
+			var mark = window.FileMap.Marks.FirstOrDefault();
+			var peImage = ((ModuleDefMD)method.Module).Metadata.PEImage;
+			Check("the file map marks the method", mark.offset == (long)peImage.ToFileOffset(method.RVA));
+			Check("the method is in the code region", layout?.FindRegion(mark.offset)?.Kind == dnSpy.Avalonia.Hex.FileRegionKind.Code);
+			long end = 0;
+			Check("the regions cover the file", layout is not null && layout.Regions.All(a => {
+				bool ok = a.Start == end && a.End > a.Start;
+				end = a.End;
+				return ok;
+			}) && end == layout.Length);
+			foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark }) {
+				Application.Current!.RequestedThemeVariant = theme;
+				Settle();
+				Screenshot($"49-location-{theme}");
+			}
+
+			int hexCount = window.HexEditorPanels.Count;
+			Click(window.FileMap, new Point(window.FileMap.Bounds.Width * mark.offset / layout!.Length + 1, 5));
+			var hexPanel = window.HexEditorPanels.LastOrDefault();
+			Check("clicking the mark shows the method in the hex editor", hexPanel is not null && hexPanel.IsEffectivelyVisible && hexPanel.Editor.CaretOffset >= mark.offset && hexPanel.Editor.CaretOffset <= mark.offset + mark.length);
+			if (window.HexEditorPanels.Count > hexCount)
+				window.CloseActiveTab();
+			Check("the code is shown again", WaitFor(() => code.IsEffectivelyVisible));
+
+			ClickButton(bar.GetVisualDescendants().OfType<Button>().First(a => a.Content is ColoredTextBlock text && text.ColoredText == bar.PathNodes[2].Text));
+			Check("clicking the type in the path shows it", WaitFor(() => window.CurrentNode?.Reference == utf8 && code.Text.Contains("class UTF8String ")));
+			ClickButton(bar.BackButton);
+			Check("the back button goes back", WaitFor(() => window.CurrentNode?.Reference == method && bar.ForwardButton.IsEnabled));
+			ClickButton(bar.ForwardButton);
+			Check("the forward button goes forward", WaitFor(() => window.CurrentNode?.Reference == utf8 && !bar.ForwardButton.IsEnabled));
+
+			window.CloseTabsExceptActive();
+			window.CloseActiveTab();
+			tab = window.DocumentTabs[0];
+			Check("an empty tab shows what to do", WaitFor(() => window.CurrentNode is null && tab.StartView.IsEffectivelyVisible));
+			Check("an empty tab has no file map", !window.FileMap.IsVisible);
+			foreach (var theme in new[] { ThemeVariant.Light, ThemeVariant.Dark }) {
+				Application.Current!.RequestedThemeVariant = theme;
+				Settle();
+				Screenshot($"49-empty-tab-{theme}");
+			}
+			double width = window.Width;
+			window.Width = 720;
+			Settle();
+			Screenshot("49-narrow");
+			window.Width = width;
+			window.SelectReference(utf8);
+			Check("selecting a type shows the code again", WaitFor(() => !tab.StartView.IsVisible && code.Text.Contains("class UTF8String ")));
+
+			void ClickButton(Button button) => Click(button, new Point(button.Bounds.Width / 2, button.Bounds.Height / 2));
+		}
+
 		void TestBrowsing() {
 			var module = DnlibModule!;
 			var utf8 = module.Find("dnlib.DotNet.UTF8String", false);

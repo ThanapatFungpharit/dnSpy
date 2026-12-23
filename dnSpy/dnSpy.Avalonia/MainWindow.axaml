@@ -22,6 +22,11 @@
     <Style Selector="Border#debuggerStatusBar.paused > TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource OnHereBrush}" />
     </Style>
+    <Style Selector="StackPanel#positionPanel > Button">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
   </Window.Styles>
   <DockPanel>
     <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="4,3,6,3">
@@ -120,11 +125,36 @@
           </DataTemplate>
         </ComboBox.ItemTemplate>
       </ComboBox>
+      <!-- Opens the search panel -->
+      <Button x:Name="searchButton" DockPanel.Dock="Right" MaxWidth="300" Margin="0,0,6,0" Padding="8,0" Height="26" VerticalAlignment="Center"
+              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Focusable="False" Click="Search_Click"
+              Background="{DynamicResource WellBrush}" BorderBrush="{DynamicResource ControlLineBrush}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Text="Ctrl+Shift+K" Margin="24,0,0,0" Foreground="{DynamicResource MutedBrush}" />
+          <TextBlock Text="Search types and members" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Button>
     </DockPanel>
 
-    <!-- Only visible when something is being debugged -->
-    <Border x:Name="debuggerStatusBar" DockPanel.Dock="Bottom" IsVisible="False" Padding="8,2">
-      <TextBlock x:Name="debuggerStatusText" FontSize="12" TextTrimming="CharacterEllipsis" />
+    <!-- See MainWindow.StatusBar.cs -->
+    <Border DockPanel.Dock="Bottom" Height="26" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+      <DockPanel>
+        <!-- Only visible when something is being debugged -->
+        <Border x:Name="debuggerStatusBar" DockPanel.Dock="Left" IsVisible="False" Padding="10,0" MaxWidth="560">
+          <TextBlock x:Name="debuggerStatusText" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding #debuggerStatusText.Text}" />
+        </Border>
+        <StackPanel x:Name="positionPanel" DockPanel.Dock="Right" Orientation="Horizontal" Margin="2,0,4,0">
+          <Button x:Name="tokenButton" Classes="flat" IsVisible="False" />
+          <Button x:Name="rvaButton" Classes="flat" IsVisible="False" />
+          <Button x:Name="offsetButton" Classes="flat" IsVisible="False" />
+        </StackPanel>
+        <c:FileMap x:Name="fileMap" Height="16" Margin="8,0,4,0" VerticalAlignment="Center" IsVisible="False"
+                   AutomationProperties.Name="Map of the module's file"
+                   CodeBrush="{DynamicResource MapCodeBrush}" MetadataBrush="{DynamicResource MapMetadataBrush}"
+                   ResourcesBrush="{DynamicResource MapResourcesBrush}" OtherBrush="{DynamicResource MapOtherBrush}"
+                   MarkBrush="{DynamicResource HereBrush}" TextBrush="{DynamicResource TextBrush}" />
+      </DockPanel>
     </Border>
 
     <Grid ColumnDefinitions="320,4,*">
