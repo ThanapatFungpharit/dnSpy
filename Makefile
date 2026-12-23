@@ -11,7 +11,17 @@ RID ?=
 # Extra arguments passed to the test programs
 ARGS ?=
 # MSBuild reads environment variables as properties
-unexport RID ARGS CONFIGURATION TFM SDK_MAJOR
+unexport RID ARGS CONFIGURATION TFM SDK_MAJOR PREFIX DESTDIR
+
+# Where 'make install' puts the files. DESTDIR is prepended to it, it's for building packages.
+PREFIX ?= /usr/local
+DESTDIR ?=
+# The shell doesn't expand the ~ in 'make PREFIX=~/.local'
+override PREFIX := $(patsubst ~/%,$(HOME)/%,$(PREFIX))
+INSTALL_DIR = $(DESTDIR)$(PREFIX)/lib/dnSpy
+INSTALL_BIN = $(DESTDIR)$(PREFIX)/bin
+# Lists the installed files
+INSTALL_MANIFEST = $(INSTALL_DIR)/install-manifest.txt
 
 CONSOLE_PROJECT := dnSpy/dnSpy.Console/dnSpy.Console.csproj
 AVALONIA_PROJECT := dnSpy/dnSpy.Avalonia/dnSpy.Avalonia.csproj
@@ -83,8 +93,20 @@ for rid in $$rids; do \
 done
 endef
 
+# Only removes the files that were installed, users can add extensions to the app dir
+define remove-installed
+if [ -f "$(INSTALL_MANIFEST)" ]; then \
+	while IFS= read -r f; do rm -f "$(INSTALL_DIR)/$$f"; done < "$(INSTALL_MANIFEST)"; \
+	rm -f "$(INSTALL_MANIFEST)"; \
+	for exe in dnSpy.Console dnSpy.Avalonia; do \
+		if [ "$$(readlink "$(INSTALL_BIN)/$$exe")" = "../lib/dnSpy/$$exe" ]; then rm -f "$(INSTALL_BIN)/$$exe"; fi; \
+	done; \
+	find "$(INSTALL_DIR)" -depth -type d -exec rmdir {} \; 2>/dev/null || true; \
+fi
+endef
+
 .DEFAULT_GOAL := console
-.PHONY: console publish avalonia avalonia-publish avalonia-test debugger-test all help check-sdk
+.PHONY: console publish avalonia avalonia-publish avalonia-test debugger-test all install uninstall help check-sdk
 # The projects share dependencies and output dirs so 'make -j' can't build them at the same time
 .NOTPARALLEL:
 
@@ -120,6 +142,34 @@ all: check-sdk
 	$(BUILD_NET) $(AVALONIA_PROJECT)
 	$(BUILD_NET) $(AVALONIA_EXAMPLE_EXTENSION_PROJECT)
 
+# Doesn't build anything so 'sudo make install' doesn't create files owned by root in the repo
+install:
+	@set -e; umask 022; \
+	$(get-rids); \
+	src="$(OUTPUT)/$$rids/publish"; \
+	if [ ! -x "$$src/dnSpy.Console" ] && [ ! -x "$$src/dnSpy.Avalonia" ]; then \
+		echo "Nothing to install in $$src. Run 'make publish avalonia-publish' first (without sudo)." >&2; \
+		exit 1; \
+	fi; \
+	$(remove-installed); \
+	mkdir -p "$(INSTALL_DIR)" "$(INSTALL_BIN)"; \
+	(cd "$$src" && find . -type f) > "$(INSTALL_MANIFEST)"; \
+	cp -R "$$src/." "$(INSTALL_DIR)"; \
+	(cd "$(INSTALL_DIR)" && tr '\n' '\0' < install-manifest.txt | xargs -0 chmod u=rwX,go=rX); \
+	for exe in dnSpy.Console dnSpy.Avalonia; do \
+		if [ -x "$$src/$$exe" ]; then \
+			ln -sf "../lib/dnSpy/$$exe" "$(INSTALL_BIN)/$$exe"; \
+			echo "Installed $(INSTALL_BIN)/$$exe"; \
+		fi; \
+	done
+
+uninstall:
+	@set -e; \
+	if [ ! -f "$(INSTALL_MANIFEST)" ]; then echo "dnSpy isn't installed in $(DESTDIR)$(PREFIX)" >&2; exit 1; fi; \
+	$(remove-installed); \
+	if [ -d "$(INSTALL_DIR)" ]; then echo "Kept the files in $(INSTALL_DIR) that weren't installed by 'make install'"; fi; \
+	echo "Uninstalled dnSpy from $(DESTDIR)$(PREFIX)"
+
 check-sdk:
 	@if ! "$(DOTNET)" --list-sdks 2>/dev/null | grep -q '^$(SDK_MAJOR)\.'; then \
 		echo "A .NET $(SDK_MAJOR) SDK is required. Install it or set DOTNET to its 'dotnet' executable." >&2; \
@@ -135,6 +185,8 @@ help:
 	@echo "make debugger-test     Build and run the cross-platform debugger engine test"
 	@echo "make all               Build the whole solution and dnSpy.Avalonia. The WPF GUI is compiled"
 	@echo "                       but only runs on Windows"
+	@echo "make install           Install the published dnSpy.Console and/or dnSpy.Avalonia to PREFIX"
+	@echo "make uninstall         Remove the installed files from PREFIX"
 	@echo
 	@echo "The output is in $(OUTPUT), or <rid>/publish in that dir when publishing."
 	@echo
@@ -142,4 +194,5 @@ help:
 	@echo "  RID=\"linux-x64 osx-arm64\"     Runtime identifiers to publish, defaults to the current OS/arch."
 	@echo "                                osx-* must be published on macOS so the executable gets signed"
 	@echo "  ARGS=\"--screenshots dir\"      Arguments passed to the test programs"
+	@echo "  PREFIX=~/.local               Where to install, defaults to /usr/local (needs sudo)"
 	@echo "  DOTNET=~/.dotnet/dotnet       The dotnet executable of a .NET $(SDK_MAJOR) SDK"

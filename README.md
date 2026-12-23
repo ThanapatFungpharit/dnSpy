@@ -58,6 +58,14 @@ dnSpy/dnSpy/bin/Release/net10.0/linux-x64/publish/dnSpy.Console -o out MyApp.dll
 
 On Windows use `./build.ps1 console -Rid win-x64,win-arm64`. Publish `osx-*` on macOS, the SDK can only sign the executable there and macOS on Apple silicon won't run unsigned executables. On Linux the self-contained build needs `libstdc++` and ICU (eg. `apk add libstdc++ icu-libs` on Alpine, use the `linux-musl-*` runtime identifiers there). The CI uploads self-contained builds as `dnSpy-console-<rid>` artifacts, and a framework dependent build as `dnSpy-console-net`.
 
+To install the self-contained builds, publish them first and then run `make install`. It installs what you published to `/usr/local`, or to `PREFIX`. `make uninstall` with the same `PREFIX` removes it again and keeps any extensions you added.
+
+```sh
+make publish avalonia-publish
+sudo make install                       # or without sudo: make install PREFIX=~/.local
+sudo make uninstall
+```
+
 `make all` builds the whole solution, including the Windows-only GUI targets (they compile on Linux but don't run there).
 
 Decompiling BAML to XAML needs the WPF assemblies (`PresentationFramework`, `PresentationCore`, `WindowsBase`), which aren't installed on Linux or macOS. `dnSpy.Console` finds their reference assemblies automatically in the .NET SDK's `packs/Microsoft.WindowsDesktop.App.Ref` folder or the NuGet cache (`microsoft.windowsdesktop.app.ref`, and `microsoft.netframework.referenceassemblies.net4*` for .NET Framework assemblies), which are there after building dnSpy. It also resolves the installed .NET runtime assemblies. If they're somewhere else, use `--asm-path`:
