@@ -4,9 +4,33 @@
              x:Class="dnSpy.Avalonia.App"
              Name="dnSpy"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://dnSpy.Avalonia/Themes/Colors.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
-    <FluentTheme DensityStyle="Compact" />
+    <FluentTheme DensityStyle="Compact">
+      <!-- The standard controls' colors, see also Themes/Colors.axaml -->
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#2E8465" RegionColor="#1D2C28" ErrorText="#FF8079"
+                               AltHigh="#15211D" AltMediumHigh="#CC15211D" AltMedium="#9915211D" AltMediumLow="#6615211D" AltLow="#3315211D"
+                               BaseHigh="#DCE6DF" BaseMediumHigh="#CCDCE6DF" BaseMedium="#99DCE6DF" BaseMediumLow="#66DCE6DF" BaseLow="#33DCE6DF"
+                               ChromeLow="#182521" ChromeMediumLow="#22332E" ChromeMedium="#22332E" ChromeHigh="#6B857B" ChromeAltLow="#DCE6DF"
+                               ChromeDisabledHigh="#2A3D37" ChromeDisabledLow="#7F968B" ChromeGray="#7F968B"
+                               ListLow="#2A3D37" ListMedium="#354B44" />
+        <ColorPaletteResources x:Key="Light" Accent="#1F7A5A" RegionColor="#E3EBE6" ErrorText="#B3261E"
+                               AltHigh="#FBFDFB" AltMediumHigh="#CCFBFDFB" AltMedium="#99FBFDFB" AltMediumLow="#66FBFDFB" AltLow="#33FBFDFB"
+                               BaseHigh="#17251F" BaseMediumHigh="#CC17251F" BaseMedium="#9917251F" BaseMediumLow="#6617251F" BaseLow="#3317251F"
+                               ChromeLow="#EDF2EF" ChromeMediumLow="#F3F7F4" ChromeMedium="#F3F7F4" ChromeHigh="#6E857B" ChromeAltLow="#17251F"
+                               ChromeDisabledHigh="#D3DFD8" ChromeDisabledLow="#6E857B" ChromeGray="#6E857B"
+                               ListLow="#D3DFD8" ListMedium="#C5D4CC" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <StyleInclude Source="avares://dnSpy.Avalonia/Themes/Controls.axaml" />
     <StyleInclude Source="avares://dnSpy.Avalonia/AsmEditor/DialogStyles.axaml" />
   </Application.Styles>
 </Application>

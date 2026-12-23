@@ -24,7 +24,6 @@ using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Threading;
 using dnSpy.Avalonia.Controls;
 using dnSpy.Avalonia.TreeNodes;
@@ -38,15 +37,13 @@ namespace dnSpy.Avalonia {
 		public List<(TreeNode node, int caret)> BackStack { get; } = new List<(TreeNode node, int caret)>();
 		public List<(TreeNode node, int caret)> ForwardStack { get; } = new List<(TreeNode node, int caret)>();
 		public CancellationTokenSource? DecompileCancellation { get; set; }
-		public Button CloseButton { get; }
-		readonly TextBlock title;
+		public Button CloseButton => header.CloseButton;
+		readonly TabHeader header = new TabHeader(null);
 
 		public DocumentTab() {
 			Viewer = new CodeViewer();
-			title = new TextBlock { VerticalAlignment = VerticalAlignment.Center, MaxWidth = 300, TextTrimming = global::Avalonia.Media.TextTrimming.CharacterEllipsis };
-			CloseButton = new Button { Content = "✕", Padding = new global::Avalonia.Thickness(4, 0), Margin = new global::Avalonia.Thickness(6, 0, 0, 0), FontSize = 10 };
 			TabItem = new TabItem {
-				Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, CloseButton } },
+				Header = header,
 				Content = Viewer,
 			};
 			UpdateHeader();
@@ -54,8 +51,8 @@ namespace dnSpy.Avalonia {
 
 		public void UpdateHeader() {
 			var text = Node?.ToString();
-			title.Text = string.IsNullOrEmpty(text) ? "New Tab" : text;
-			ToolTip.SetTip(TabItem, title.Text);
+			header.Title = string.IsNullOrEmpty(text) ? "New Tab" : text;
+			ToolTip.SetTip(TabItem, header.Title);
 		}
 	}
 

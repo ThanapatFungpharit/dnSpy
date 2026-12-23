@@ -34,6 +34,7 @@ using dnlib.DotNet.Writer;
 using dnSpy.AsmEditor.Compiler;
 using dnSpy.AsmEditor.SaveModule;
 using dnSpy.Avalonia.AsmEditor;
+using dnSpy.Avalonia.Controls;
 using dnSpy.Avalonia.Dialogs;
 using dnSpy.Avalonia.Editing;
 using dnSpy.Avalonia.Hex;
@@ -552,15 +553,11 @@ namespace dnSpy.Avalonia {
 				return null;
 			}
 			var panel = new HexEditorPanel(document);
-			var title = new TextBlock { Text = panel.Title, VerticalAlignment = VerticalAlignment.Center };
-			var closeButton = new Button { Content = "✕", Padding = new global::Avalonia.Thickness(4, 0), Margin = new global::Avalonia.Thickness(6, 0, 0, 0), FontSize = 10 };
-			var newTab = new TabItem {
-				Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, closeButton } },
-				Content = panel,
-			};
+			var header = new TabHeader(panel.Title);
+			var newTab = new TabItem { Header = header, Content = panel };
 			ToolTip.SetTip(newTab, filename);
-			closeButton.Click += async (s, e) => await CloseHexTabAsync(newTab, panel);
-			panel.TitleChanged += (s, e) => title.Text = panel.Title;
+			header.CloseButton.Click += async (s, e) => await CloseHexTabAsync(newTab, panel);
+			panel.TitleChanged += (s, e) => header.Title = panel.Title;
 			panel.Saving += (s, savedFilename) => DisableMemoryMappedIO(savedFilename);
 			panel.Saved += HexPanel_Saved;
 			panel.GoToCode += (s, e) => GoToCode(panel);

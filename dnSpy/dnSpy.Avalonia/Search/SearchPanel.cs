@@ -243,7 +243,7 @@ namespace dnSpy.Avalonia.Search {
 			searchFrameworkAssembliesCheckBox = CreateCheckBox("Search in framework assemblies", v => settings.SearchFrameworkAssemblies = v);
 			searchCompilerGeneratedMembersCheckBox = CreateCheckBox("Search compiler generated members", v => settings.SearchCompilerGeneratedMembers = v);
 
-			var topGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+			var topGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), Margin = new Thickness(4, 6, 4, 2) };
 			Grid.SetColumn(searchTypeComboBox, 1);
 			Grid.SetColumn(searchLocationComboBox, 2);
 			topGrid.Children.Add(searchTextBox);
@@ -253,7 +253,7 @@ namespace dnSpy.Avalonia.Search {
 			Children.Add(topGrid);
 
 			var options = new WrapPanel {
-				Margin = new Thickness(2, 0),
+				Margin = new Thickness(6, 0, 4, 4),
 				Children = {
 					matchWholeWordsCheckBox,
 					caseSensitiveCheckBox,
@@ -265,7 +265,7 @@ namespace dnSpy.Avalonia.Search {
 			SetDock(options, Dock.Top);
 			Children.Add(options);
 
-			statusTextBlock = new TextBlock { Margin = new Thickness(4, 2) };
+			statusTextBlock = new TextBlock { Margin = new Thickness(8, 4) };
 			SetDock(statusTextBlock, Dock.Bottom);
 			Children.Add(statusTextBlock);
 

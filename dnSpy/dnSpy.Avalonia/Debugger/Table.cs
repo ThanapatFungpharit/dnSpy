@@ -28,6 +28,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using dnSpy.Avalonia.Controls;
 using dnSpy.Avalonia.Images;
@@ -114,7 +115,7 @@ namespace dnSpy.Avalonia.Debugger {
 			Columns = new TableColumns(columns);
 			header = new TableRowPanel(Columns, columns.Select(CreateHeaderCell)) { HorizontalAlignment = HorizontalAlignment.Left };
 			// It's scrolled horizontally with the list
-			var headerCanvas = new Panel { ClipToBounds = true, Children = { header } };
+			var headerCanvas = new Panel { ClipToBounds = true, Children = { header }, [!Panel.BackgroundProperty] = new DynamicResourceExtension("BoardBrush") };
 			SetDock(headerCanvas, Dock.Top);
 			List = new ListBox {
 				SelectionMode = SelectionMode.Multiple,
@@ -151,12 +152,12 @@ namespace dnSpy.Avalonia.Debugger {
 			// The Fluent theme's Thumb has no visible or hit testable template at this size
 			thumb.Template = new FuncControlTemplate<Thumb>((t, scope) => new Border {
 				Background = Brushes.Transparent,
-				Child = new Border { Width = 1, Background = Brushes.Gray, Opacity = 0.5, HorizontalAlignment = HorizontalAlignment.Center },
+				Child = new Border { Width = 1, [!Border.BackgroundProperty] = new DynamicResourceExtension("LineBrush"), HorizontalAlignment = HorizontalAlignment.Center },
 			});
 			thumb.DragDelta += (s, e) => Columns.SetWidth(column, column.Width + e.Vector.X);
 			return new Panel {
 				Children = {
-					new TextBlock { Text = column.Header, FontWeight = FontWeight.SemiBold, FontSize = 12, Margin = new Thickness(4, 2, 8, 2), TextTrimming = TextTrimming.CharacterEllipsis },
+					new TextBlock { Text = column.Header, FontSize = 12, [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("MutedBrush"), Margin = new Thickness(4, 4, 8, 4), TextTrimming = TextTrimming.CharacterEllipsis },
 					thumb,
 				},
 			};

@@ -179,7 +179,7 @@ namespace dnSpy.Avalonia.Debugger {
 			DialogControls.AddRow(grid, "Load order", order);
 			DialogControls.AddRow(grid, "Process name", processName);
 			DialogControls.AddRow(grid, "AppDomain name", appDomainName);
-			var error = new TextBlock { Foreground = Brushes.Red };
+			var error = new TextBlock { [!TextBlock.ForegroundProperty] = new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("ErrorBrush") };
 			Content = new StackPanel {
 				Margin = new Thickness(12),
 				Spacing = 4,

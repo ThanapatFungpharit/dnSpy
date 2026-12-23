@@ -30,8 +30,12 @@
   <ItemGroup>
     <AvaloniaResource Include="..\dnSpy.Images\Images\*.16.16.png" Link="Images\%(Filename)%(Extension)" />
     <AvaloniaResource Include="..\dnSpy\Images\dnSpy.ico" Link="Images\dnSpy.ico" />
+    <AvaloniaResource Include="Fonts\*.ttf" />
+    <None Include="Fonts\OFL.txt" Link="LicenseInfo\OFL-AtkinsonHyperlegible.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\dnSpy\Themes\dark.dntheme" Link="Themes\dark.dntheme" LogicalName="dark.dntheme" />
     <EmbeddedResource Include="..\dnSpy\Themes\light.dntheme" Link="Themes\light.dntheme" LogicalName="light.dntheme" />
+    <EmbeddedResource Include="Themes\board-dark.dntheme" LogicalName="board-dark.dntheme" />
+    <EmbeddedResource Include="Themes\board-light.dntheme" LogicalName="board-light.dntheme" />
   </ItemGroup>
 
   <ItemGroup>

@@ -18,6 +18,7 @@
 */
 
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -82,8 +83,9 @@ namespace dnSpy.Avalonia.Controls {
 			IsReadOnly = true;
 			ShowLineNumbers = true;
 			LineNumbersMargin = new Thickness(4, 0, 8, 0);
-			FontFamily = new FontFamily(DefaultFontFamily);
+			FontFamily = CodeFont.Default;
 			FontSize = 13;
+			Options.LineHeightFactor = CodeFont.LineHeightFactor;
 			Options.EnableHyperlinks = false;
 			Options.EnableEmailHyperlinks = false;
 			Options.HighlightCurrentLine = true;
@@ -97,10 +99,8 @@ namespace dnSpy.Avalonia.Controls {
 			UpdateThemeColors();
 		}
 
-		const string DefaultFontFamily = "Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace";
-
 		public void ApplySettings(UI.AppSettings settings) {
-			FontFamily = new FontFamily(settings.FontFamily.Length == 0 ? DefaultFontFamily : settings.FontFamily + ", " + DefaultFontFamily);
+			FontFamily = CodeFont.Create(settings.FontFamily);
 			FontSize = settings.FontSize;
 			WordWrap = settings.WordWrap;
 			ShowLineNumbers = settings.ShowLineNumbers;
@@ -137,6 +137,8 @@ namespace dnSpy.Avalonia.Controls {
 				TextArea.SelectionBrush = selection;
 			if (theme.CurrentLine.Foreground is IBrush currentLine)
 				TextArea.TextView.CurrentLineBorder = new Pen(currentLine, 2);
+			if (theme.CurrentLine.Background is IBrush currentLineBackground)
+				TextArea.TextView.CurrentLineBackground = currentLineBackground;
 		}
 
 		public void SetContent(DocumentViewerContent newContent) {
@@ -298,7 +300,8 @@ namespace dnSpy.Avalonia.Controls {
 							continue;
 						int start = Math.Max(lineStart, spanData.TextSpan.Start);
 						int end = Math.Min(lineEnd, spanData.TextSpan.End);
-						if (start < end)
+						// Breakpoints and the current statement have their own background and text color
+						if (start < end && !Markers.Any(a => a.TextColorName is not null && a.Span.Start < end && start < a.Span.End))
 							ChangeLinePart(start, end, element => element.TextRunProperties.SetBackgroundBrush(brush));
 					}
 				}

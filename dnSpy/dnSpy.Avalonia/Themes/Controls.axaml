@@ -1,0 +1,144 @@
+<!-- Styles shared by all windows. The colors are in Colors.axaml. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:dnSpy.Avalonia.Controls">
+  <!-- Tree views and lists: the selected row has a gold edge. The row keeps its text colors so they must be readable on it. -->
+  <Style Selector="TreeViewItem">
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="BorderBrush" Value="{DynamicResource HereBrush}" />
+  </Style>
+  <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource HereBrush}" />
+  </Style>
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
+  </Style>
+
+  <!-- Buttons without a background: toolbars, the location bar, tab headers and the status bar -->
+  <Style Selector="Button.flat">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="6,3" />
+  </Style>
+  <Style Selector="Button.flat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Button.flat:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
+  </Style>
+  <Style Selector="Button.flat:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.flat:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
+  <Style Selector="Button[IsDefault=True], Button[IsCancel=True]">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <!-- The button that Enter presses -->
+  <Style Selector="Button[IsDefault=True] /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentButtonBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentButtonForeground}" />
+  </Style>
+  <Style Selector="Button[IsDefault=True]:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOver}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPointerOver}" />
+  </Style>
+  <Style Selector="Button[IsDefault=True]:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundDisabled}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundDisabled}" />
+  </Style>
+
+  <Style Selector="GridSplitter">
+    <Setter Property="Background" Value="{DynamicResource BoardBrush}" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+
+  <!-- Tabs in dialogs -->
+  <Style Selector="TabItem">
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+
+  <!-- The document and tool tabs. They're always on one line, the button at the end lists all of them if there's no room. -->
+  <Style Selector="c|TabStripControl">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <StackPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Background="{DynamicResource BoardBrush}">
+            <DockPanel>
+              <Button Name="PART_AllTabsButton" Classes="flat" DockPanel.Dock="Right" IsVisible="False" VerticalAlignment="Stretch" ToolTip.Tip="All open tabs" AutomationProperties.Name="All open tabs">
+                <Path Data="M1,3 L5,7 L9,3" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.4" Width="10" Height="10" />
+              </Button>
+              <ScrollViewer Name="PART_TabScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+          <Panel ClipToBounds="True" Background="{DynamicResource WellBrush}">
+            <ContentPresenter Name="PART_SelectedContentHost2" IsVisible="False" />
+            <ContentPresenter Name="PART_SelectedContentHost" />
+          </Panel>
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem:pointerover /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource WellBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextBrush}" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem[TabStripPlacement=Top] /template/ Border#PART_SelectedPipe">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Height" Value="2" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem c|TabHeader">
+    <Setter Property="Margin" Value="12,0,5,0" />
+  </Style>
+  <Style Selector="c|TabHeader Button.close">
+    <Setter Property="Padding" Value="5" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+    <Setter Property="Opacity" Value="0" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem:selected c|TabHeader Button.close, c|TabStripControl > TabItem:pointerover c|TabHeader Button.close, c|TabHeader Button.close:focus-visible">
+    <Setter Property="Opacity" Value="0.75" />
+  </Style>
+  <Style Selector="c|TabStripControl > TabItem c|TabHeader Button.close:pointerover">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <!-- There can be many tool tabs so only the selected one has room for a close button -->
+  <Style Selector="c|TabStripControl.tools > TabItem c|TabHeader">
+    <Setter Property="Margin" Value="10,0,10,0" />
+  </Style>
+  <Style Selector="c|TabStripControl.tools > TabItem:selected c|TabHeader">
+    <Setter Property="Margin" Value="10,0,5,0" />
+  </Style>
+  <Style Selector="c|TabStripControl.tools > TabItem:not(:selected) c|TabHeader Button.close">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+</Styles>

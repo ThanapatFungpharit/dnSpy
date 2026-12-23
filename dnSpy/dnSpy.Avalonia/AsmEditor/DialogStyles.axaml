@@ -25,7 +25,7 @@
             <ControlTemplate>
                 <Grid RowDefinitions="Auto,*">
                     <ContentPresenter Grid.Row="0" Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" Margin="3 0 0 2" />
-                    <Border Grid.Row="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" BorderThickness="1" CornerRadius="3" Padding="5 0 5 5">
+                    <Border Grid.Row="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="3" Padding="5 0 5 5">
                         <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
                     </Border>
                 </Grid>
@@ -65,9 +65,9 @@
     </Style>
     <!-- The method body editor's lists -->
     <Style Selector="ListBox.cil">
-        <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace" />
+        <Setter Property="FontFamily" Value="avares://dnSpy.Avalonia/Fonts#Atkinson Hyperlegible Mono, Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
     </Style>
     <Style Selector="ListBox.cil > ListBoxItem">
         <Setter Property="Padding" Value="4 1" />

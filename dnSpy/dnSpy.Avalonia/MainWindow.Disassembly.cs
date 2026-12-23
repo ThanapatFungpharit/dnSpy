@@ -114,15 +114,11 @@ namespace dnSpy.Avalonia {
 			// There are no breakpoints in native code
 			viewer.GlyphMargin.IsVisible = false;
 			viewer.ContextMenu = CreateDisassemblyContextMenu(viewer);
-			var title = new TextBlock { Text = (contentProvider.Title ?? "Disassembly") + " (asm)", VerticalAlignment = VerticalAlignment.Center, MaxWidth = 300, TextTrimming = global::Avalonia.Media.TextTrimming.CharacterEllipsis };
-			var closeButton = new Button { Content = "✕", Padding = new global::Avalonia.Thickness(4, 0), Margin = new global::Avalonia.Thickness(6, 0, 0, 0), FontSize = 10 };
-			var tabItem = new TabItem {
-				Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, closeButton } },
-				Content = viewer,
-			};
+			var header = new TabHeader((contentProvider.Title ?? "Disassembly") + " (asm)");
+			var tabItem = new TabItem { Header = header, Content = viewer };
 			ToolTip.SetTip(tabItem, contentProvider.Description);
 			var tab = new DisassemblyTab(tabItem, viewer, contentProvider);
-			closeButton.Click += (s, e) => CloseDisassemblyTab(tab);
+			header.CloseButton.Click += (s, e) => CloseDisassemblyTab(tab);
 			// The options were changed
 			contentProvider.OnContentChanged += (s, e) => Dispatcher.UIThread.Post(() => {
 				if (disassemblyTabs.Contains(tab))

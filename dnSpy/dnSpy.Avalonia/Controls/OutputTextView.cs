@@ -44,7 +44,8 @@ namespace dnSpy.Avalonia.Controls {
 
 		public OutputTextView() {
 			IsReadOnly = true;
-			FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace");
+			FontFamily = CodeFont.Default;
+			Options.LineHeightFactor = CodeFont.LineHeightFactor;
 			FontSize = 12;
 			Document = new TextDocument { UndoStack = { SizeLimit = 0 } };
 			Options.AllowScrollBelowDocument = false;

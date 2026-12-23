@@ -63,7 +63,7 @@ namespace dnSpy.Avalonia.Hex {
 			Focusable = true;
 			ClipToBounds = true;
 			Cursor = new Cursor(StandardCursorType.Ibeam);
-			typeface = new Typeface(new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace"));
+			typeface = new Typeface(CodeFont.Default);
 			UpdateFontMetrics();
 			ContextMenu = HexContextMenu.Create(this);
 		}

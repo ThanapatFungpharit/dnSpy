@@ -81,7 +81,8 @@ namespace dnSpy.Avalonia.Editing {
 			this.documentId = documentId;
 			ShowLineNumbers = true;
 			LineNumbersMargin = new Thickness(4, 0, 8, 0);
-			FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, monospace");
+			FontFamily = CodeFont.Default;
+			Options.LineHeightFactor = CodeFont.LineHeightFactor;
 			FontSize = 13;
 			Options.EnableHyperlinks = false;
 			Options.EnableEmailHyperlinks = false;

@@ -41,15 +41,15 @@ namespace dnSpy.Avalonia.Themes {
 		}
 	}
 
-	// Text colors read from the WPF app's *.dntheme files. The theme color names are the
-	// lower case TextColor names.
+	// Text colors read from the WPF app's *.dntheme files and board-*.dntheme, which has the colors that this
+	// GUI replaces. The theme color names are the lower case TextColor names.
 	sealed class TextColorTheme {
 		static TextColorTheme? dark, light;
 
 		public static TextColorTheme Current =>
 			Application.Current?.ActualThemeVariant == ThemeVariant.Dark ?
-			dark ??= Load("dark.dntheme") :
-			light ??= Load("light.dntheme");
+			dark ??= Load("dark.dntheme", "board-dark.dntheme") :
+			light ??= Load("light.dntheme", "board-light.dntheme");
 
 		readonly TextColorStyle[] styles;
 		readonly Dictionary<string, TextColorStyle> otherStyles;
@@ -83,9 +83,10 @@ namespace dnSpy.Avalonia.Themes {
 			return DefaultText;
 		}
 
-		static TextColorTheme Load(string resourceName) {
+		static TextColorTheme Load(params string[] resourceNames) {
 			var dict = new Dictionary<string, TextColorStyle>(StringComparer.Ordinal);
-			using (var stream = typeof(TextColorTheme).Assembly.GetManifestResourceStream(resourceName)) {
+			foreach (var resourceName in resourceNames) {
+				using var stream = typeof(TextColorTheme).Assembly.GetManifestResourceStream(resourceName);
 				if (stream is not null) {
 					var doc = XDocument.Load(stream);
 					foreach (var elem in doc.Root!.Element("colors")?.Elements("color") ?? Array.Empty<XElement>()) {

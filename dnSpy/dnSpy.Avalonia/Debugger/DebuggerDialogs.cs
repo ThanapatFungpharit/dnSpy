@@ -245,7 +245,7 @@ namespace dnSpy.Avalonia.Debugger {
 		readonly (DebugEngineKind kind, string name)[] shownEngines;
 		readonly ComboBox engine;
 		readonly ContentControl form = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
-		readonly TextBlock error = new TextBlock { Foreground = Brushes.Red, TextWrapping = TextWrapping.Wrap };
+		readonly TextBlock error = new TextBlock { [!TextBlock.ForegroundProperty] = new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("ErrorBrush"), TextWrapping = TextWrapping.Wrap };
 		Action updateInfo = () => { };
 
 		public StartDebuggingInfo Info => info;
@@ -488,7 +488,7 @@ namespace dnSpy.Avalonia.Debugger {
 			var labelsGrid = DialogControls.CreateForm();
 			DialogControls.AddRow(labelsGrid, "Labels", labels);
 
-			var error = new TextBlock { Foreground = Brushes.Red };
+			var error = new TextBlock { [!TextBlock.ForegroundProperty] = new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("ErrorBrush") };
 			Content = new StackPanel {
 				Margin = new Thickness(12),
 				Spacing = 4,

@@ -20,7 +20,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Controls;
-using Avalonia.Layout;
+using dnSpy.Avalonia.Controls;
 
 namespace dnSpy.Avalonia {
 	// The tool panel below the document tabs (search, analyzer). Each tool is a tab; the panel is
@@ -33,13 +33,9 @@ namespace dnSpy.Avalonia {
 
 		// Creates a tool tab. It's not shown until ShowToolPanel() is called.
 		internal TabItem CreateToolPanel(string header, Control content) {
-			var title = new TextBlock { Text = header, VerticalAlignment = VerticalAlignment.Center };
-			var closeButton = new Button { Content = "✕", Padding = new global::Avalonia.Thickness(4, 0), Margin = new global::Avalonia.Thickness(6, 0, 0, 0), FontSize = 10 };
-			var tab = new TabItem {
-				Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, closeButton } },
-				Content = content,
-			};
-			closeButton.Click += (s, e) => HideToolPanel(tab);
+			var tabHeader = new TabHeader(header);
+			var tab = new TabItem { Header = tabHeader, Content = content };
+			tabHeader.CloseButton.Click += (s, e) => HideToolPanel(tab);
 			return tab;
 		}
 

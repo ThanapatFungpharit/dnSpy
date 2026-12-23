@@ -374,6 +374,7 @@ namespace dnSpy.Avalonia {
 		void UpdateDebuggerState() {
 			bool isDebugging = DbgManager.IsDebugging;
 			debuggerStatusBar.IsVisible = isDebugging;
+			debuggerStatusBar.Classes.Set("paused", IsPaused);
 			if (!isDebugging)
 				debuggerStatusText.Text = null;
 			foreach (var (button, isVisible, isEnabled) in debugToolBarButtons) {

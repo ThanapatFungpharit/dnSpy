@@ -64,15 +64,15 @@ namespace dnSpy.Avalonia.Hex {
 			Document = document;
 			Editor = new HexEditor { Document = document };
 
-			var saveButton = new Button { Content = "Save", Margin = new global::Avalonia.Thickness(2) };
+			var saveButton = new Button { Content = "Save", Classes = { "flat" }, Margin = new global::Avalonia.Thickness(2) };
 			saveButton.Click += async (s, e) => await SaveAsync(saveAs: false);
-			var saveAsButton = new Button { Content = "Save As...", Margin = new global::Avalonia.Thickness(2) };
+			var saveAsButton = new Button { Content = "Save As...", Classes = { "flat" }, Margin = new global::Avalonia.Thickness(2) };
 			saveAsButton.Click += async (s, e) => await SaveAsync(saveAs: true);
-			var goToButton = new Button { Content = "Go to Offset...", Margin = new global::Avalonia.Thickness(2) };
+			var goToButton = new Button { Content = "Go to Offset...", Classes = { "flat" }, Margin = new global::Avalonia.Thickness(2) };
 			goToButton.Click += async (s, e) => await GoToOffsetAsync();
-			var undoButton = new Button { Content = "Undo", Margin = new global::Avalonia.Thickness(2) };
+			var undoButton = new Button { Content = "Undo", Classes = { "flat" }, Margin = new global::Avalonia.Thickness(2) };
 			undoButton.Click += (s, e) => { Editor.Undo(); Editor.Focus(); };
-			var redoButton = new Button { Content = "Redo", Margin = new global::Avalonia.Thickness(2) };
+			var redoButton = new Button { Content = "Redo", Classes = { "flat" }, Margin = new global::Avalonia.Thickness(2) };
 			redoButton.Click += (s, e) => { Editor.Redo(); Editor.Focus(); };
 			var toolbar = new StackPanel {
 				Orientation = Orientation.Horizontal,
@@ -128,7 +128,7 @@ namespace dnSpy.Avalonia.Hex {
 		}
 
 		static Button CreateButton(string text, Action execute) {
-			var button = new Button { Content = text, Margin = new global::Avalonia.Thickness(2) };
+			var button = new Button { Content = text, Classes = { "flat" }, Margin = new global::Avalonia.Thickness(2) };
 			button.Click += (s, e) => execute();
 			return button;
 		}

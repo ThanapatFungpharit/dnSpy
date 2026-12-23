@@ -198,7 +198,7 @@ namespace dnSpy.Avalonia.Debugger {
 			Width = 480;
 			Height = 280;
 			var textBox = new TextBox { Text = text, AcceptsReturn = true };
-			var error = new TextBlock { Foreground = global::Avalonia.Media.Brushes.Red };
+			var error = new TextBlock { [!TextBlock.ForegroundProperty] = new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("ErrorBrush") };
 			var buttons = DialogControls.CreateButtons(this, "OK", () => {
 				Conditions.Clear();
 				foreach (var line in (textBox.Text ?? string.Empty).Split('\n').Select(a => a.Trim()).Where(a => a.Length != 0)) {

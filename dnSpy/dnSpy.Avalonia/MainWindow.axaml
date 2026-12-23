@@ -9,16 +9,23 @@
         Width="1280" Height="800"
         DragDrop.AllowDrop="True">
   <Window.Styles>
-    <!-- Compact headers for the document and tool tabs, the Fluent theme's are very big -->
-    <Style Selector="TabControl#tabControl TabItem, TabControl#toolTabControl TabItem">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="MinHeight" Value="28" />
-      <Setter Property="Padding" Value="8,2" />
+    <!-- The debugger's status: green while the program is running and gold when it's stopped at a statement -->
+    <Style Selector="Border#debuggerStatusBar">
+      <Setter Property="Background" Value="{DynamicResource RunningBrush}" />
+    </Style>
+    <Style Selector="Border#debuggerStatusBar > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border#debuggerStatusBar.paused">
+      <Setter Property="Background" Value="{DynamicResource HereFillBrush}" />
+    </Style>
+    <Style Selector="Border#debuggerStatusBar.paused > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource OnHereBrush}" />
     </Style>
   </Window.Styles>
   <DockPanel>
-    <DockPanel DockPanel.Dock="Top" LastChildFill="False">
-      <Menu DockPanel.Dock="Left">
+    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="4,3,6,3">
+      <Menu DockPanel.Dock="Left" Background="Transparent">
         <MenuItem x:Name="fileMenu" Header="_File">
           <MenuItem Header="_Open..." InputGesture="Ctrl+O" Click="Open_Click" />
           <MenuItem Header="Open in _Hex Editor..." Click="OpenInHexEditor_Click" />
@@ -104,7 +111,8 @@
       </Menu>
       <!-- Created by MainWindow.Debugger.cs -->
       <StackPanel x:Name="debugToolBar" DockPanel.Dock="Left" Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center" />
-      <ComboBox x:Name="decompilerComboBox" DockPanel.Dock="Right" Margin="4,2" MinWidth="180"
+      <ComboBox x:Name="decompilerComboBox" DockPanel.Dock="Right" MinWidth="130" Height="26" Padding="10,0" VerticalAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="Decompiler language"
+                AutomationProperties.Name="Decompiler language"
                 SelectionChanged="DecompilerComboBox_SelectionChanged">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="dc:IDecompiler">
@@ -115,8 +123,8 @@
     </DockPanel>
 
     <!-- Only visible when something is being debugged -->
-    <Border x:Name="debuggerStatusBar" DockPanel.Dock="Bottom" IsVisible="False" Background="#CA5100" Padding="8,2">
-      <TextBlock x:Name="debuggerStatusText" Foreground="White" FontSize="12" TextTrimming="CharacterEllipsis" />
+    <Border x:Name="debuggerStatusBar" DockPanel.Dock="Bottom" IsVisible="False" Padding="8,2">
+      <TextBlock x:Name="debuggerStatusText" FontSize="12" TextTrimming="CharacterEllipsis" />
     </Border>
 
     <Grid ColumnDefinitions="320,4,*">
@@ -124,7 +132,7 @@
         <TreeView.Styles>
           <Style Selector="TreeViewItem" x:DataType="tn:TreeNode">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-            <Setter Property="MinHeight" Value="20" />
+            <Setter Property="MinHeight" Value="22" />
           </Style>
         </TreeView.Styles>
         <TreeView.ItemTemplate>
@@ -140,9 +148,9 @@
       <!-- The tool panel row is hidden until a tool (eg. the analyzer) is shown, see MainWindow.ToolPanels.cs -->
       <Grid x:Name="rightGrid" Grid.Column="2" RowDefinitions="*,0,0">
         <!-- Document tabs (see MainWindow.Tabs.cs) and hex editor tabs -->
-        <TabControl x:Name="tabControl" Grid.Row="0" Padding="0" SelectionChanged="TabControl_SelectionChanged" />
+        <c:TabStripControl x:Name="tabControl" Grid.Row="0" SelectionChanged="TabControl_SelectionChanged" />
         <GridSplitter x:Name="toolPanelSplitter" Grid.Row="1" ResizeDirection="Rows" IsVisible="False" />
-        <TabControl x:Name="toolTabControl" Grid.Row="2" Padding="0" IsVisible="False" />
+        <c:TabStripControl x:Name="toolTabControl" Classes="tools" Grid.Row="2" IsVisible="False" />
       </Grid>
     </Grid>
   </DockPanel>

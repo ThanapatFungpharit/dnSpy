@@ -51,7 +51,7 @@ namespace dnSpy.Avalonia.Dialogs {
 				AddPage(group.Key, CreateDecompilerPage(group.First().Settings));
 			AddPage("BAML", CreateBamlPage(bamlSettings));
 
-			var error = new TextBlock { Foreground = Brushes.Red, TextWrapping = TextWrapping.Wrap };
+			var error = new TextBlock { [!TextBlock.ForegroundProperty] = new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("ErrorBrush"), TextWrapping = TextWrapping.Wrap };
 			var buttons = DialogControls.CreateButtons(this, "OK", () => {
 				foreach (var validator in validators) {
 					if (validator() is string message) {

@@ -25,7 +25,8 @@ namespace dnSpy.Avalonia.Images {
 	// It uses the same formula as the WPF app's ThemedImageCreator.
 	static class ThemedImageCreator {
 		const double Halo = 0.96470588235294119;
-		static readonly HslColor background = Color.FromRgb(0x1E, 0x1E, 0x1E).ToHsl();
+		// BoardBrush, see Themes/Colors.axaml
+		static readonly HslColor background = Color.FromRgb(0x1D, 0x2C, 0x28).ToHsl();
 
 		// 4 bytes per pixel
 		public static byte[] CreateDark(byte[] pixels, bool isRgba, bool isPremultiplied) {

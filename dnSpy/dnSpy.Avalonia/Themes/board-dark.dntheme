@@ -1,0 +1,96 @@
+<!-- The colors that dnSpy.Avalonia replaces in the WPF app's dark.dntheme. The other colors are read from that file. -->
+<theme>
+	<colors>
+		<color name="defaulttext" fg="#DCE6DF" bg="#15211D" />
+		<color name="operator" fg="#A9BDB3" />
+		<color name="punctuation" fg="#A9BDB3" />
+		<color name="number" fg="#CDD78C" />
+		<color name="comment" fg="#7E9C8F" />
+		<color name="keyword" fg="#74B4DA" />
+		<color name="string" fg="#E79DB4" />
+		<color name="verbatimstring" fg="#E79DB4" />
+		<color name="char" fg="#E79DB4" />
+		<color name="namespace" fg="#A9B8A6" />
+		<color name="type" fg="#7BD3AE" />
+		<color name="sealedtype" fg="#7BD3AE" />
+		<color name="statictype" fg="#62BD98" />
+		<color name="delegate" fg="#7FCBE3" />
+		<color name="enum" fg="#B4D585" />
+		<color name="interface" fg="#A3D6CB" />
+		<color name="valuetype" fg="#A5D88C" />
+		<color name="module" fg="#C3A9EC" />
+		<color name="instancemethod" fg="#EBB083" />
+		<color name="staticmethod" fg="#EBB083" />
+		<color name="extensionmethod" fg="#EBB083" italics="true" />
+		<color name="instancefield" fg="#C3A9EC" />
+		<color name="staticfield" fg="#C3A9EC" />
+		<color name="literalfield" fg="#C3A9EC" />
+		<color name="enumfield" fg="#C3A9EC" />
+		<color name="instanceproperty" fg="#A2B8F2" />
+		<color name="staticproperty" fg="#A2B8F2" />
+		<color name="instanceevent" fg="#E3A3DA" />
+		<color name="staticevent" fg="#E3A3DA" />
+		<color name="local" fg="#DCE6DF" />
+		<color name="parameter" fg="#DCE6DF" bold="true" />
+		<color name="error" fg="#FF8079" />
+		<color name="linenumber" fg="#5F7D71" />
+		<color name="selectedtext" bg="#35604F" />
+		<color name="highlightedreference" bg="#2A4C42" />
+		<color name="highlighteddefinition" bg="#3B5636" />
+		<color name="currentline" fg="#00000000" bg="#1C2B26" />
+		<color name="currentlinenofocus" fg="#00000000" bg="#1C2B26" />
+		<color name="glyphmargin" bg="#1A2824" />
+		<color name="currentstatement" fg="#1B1605" />
+		<color name="currentstatementmarker" bg="#E9BC4F" />
+		<color name="callreturn" fg="#0F1A16" />
+		<color name="callreturnmarker" bg="#7DB59F" />
+		<color name="outputwindowtext" fg="#DCE6DF" bg="#15211D" />
+		<color name="hextext" fg="#DCE6DF" bg="#15211D" />
+		<color name="hexoffset" fg="#6F8D80" />
+		<color name="hexascii" fg="#9FD9BD" />
+		<color name="hexbyteerror" fg="#FF8079" />
+		<color name="hexcaret" bg="#66E9BC4F" />
+		<color name="hexinactivecaret" bg="#E9BC4F" />
+		<color name="hexselection" bg="#35604F" />
+		<color name="hexcurrentline" fg="#31453F" />
+		<color name="typegenericparameter" fg="#8CC5D6" />
+		<color name="methodgenericparameter" fg="#8CC5D6" />
+		<color name="label" fg="#B9AC8A" />
+		<color name="asmlabel" fg="#B9AC8A" />
+		<color name="opcode" fg="#E3A3DA" />
+		<color name="ildirective" fg="#74B4DA" />
+		<color name="ilmodule" fg="#C3A9EC" />
+		<color name="asmdirective" fg="#C3A9EC" />
+		<color name="xmldoccommentattributename" fg="#7E9C8F" />
+		<color name="xmldoccommentattributequotes" fg="#7E9C8F" />
+		<color name="xmldoccommentattributevalue" fg="#7E9C8F" />
+		<color name="xmldoccommentcdatasection" fg="#7E9C8F" />
+		<color name="xmldoccommentcomment" fg="#7E9C8F" />
+		<color name="xmldoccommentdelimiter" fg="#7E9C8F" />
+		<color name="xmldoccommententityreference" fg="#7E9C8F" />
+		<color name="xmldoccommentname" fg="#7E9C8F" />
+		<color name="xmldoccommentprocessinginstruction" fg="#7E9C8F" />
+		<color name="xmldoccommenttext" fg="#7E9C8F" />
+		<color name="xmlliteralcomment" fg="#7E9C8F" />
+		<color name="asmhexbytes" fg="#7E9C8F" />
+		<color name="xmlattributequotes" fg="#93A99F" />
+		<color name="xmldelimiter" fg="#93A99F" />
+		<color name="xamlattributequotes" fg="#93A99F" />
+		<color name="xamldelimiter" fg="#93A99F" />
+		<color name="asmprefix" fg="#EBB083" />
+		<color name="asmmnemonic" fg="#EBB083" />
+		<color name="debugviewpropertyname" fg="#A2B8F2" />
+		<color name="debuglogexceptionhandled" fg="#FF8079" />
+		<color name="debuglogexceptionunhandled" fg="#FF8079" />
+		<color name="debuglogmda" fg="#FF8079" />
+		<color name="debuglogloadmodule" fg="#7E9C8F" />
+		<color name="debuglogunloadmodule" fg="#7E9C8F" />
+		<color name="debuglogexitthread" fg="#7E9C8F" />
+		<color name="debuglogprogramoutput" fg="#DCE6DF" bold="true" />
+		<color name="debuglogexitprocess" fg="#DCE6DF" />
+		<color name="debuglogtimestamp" fg="#93A99F" />
+		<color name="debuglogstepfiltering" fg="#E3A3DA" />
+		<color name="debuglogtrace" fg="#A5D88C" />
+		<color name="debuglogextensionmessage" fg="#E79DB4" />
+	</colors>
+</theme>
