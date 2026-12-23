@@ -106,7 +106,7 @@ fi
 endef
 
 .DEFAULT_GOAL := console
-.PHONY: console publish avalonia avalonia-publish avalonia-test debugger-test all install uninstall help check-sdk
+.PHONY: console publish avalonia avalonia-publish avalonia-test debugger-test all install uninstall clean help check-sdk
 # The projects share dependencies and output dirs so 'make -j' can't build them at the same time
 .NOTPARALLEL:
 
@@ -170,6 +170,16 @@ uninstall:
 	if [ -d "$(INSTALL_DIR)" ]; then echo "Kept the files in $(INSTALL_DIR) that weren't installed by 'make install'"; fi; \
 	echo "Uninstalled dnSpy from $(DESTDIR)$(PREFIX)"
 
+# Only removes the ignored bin and obj dirs, IDE settings and new source files are kept. The dirs are passed to
+# git clean one by one since it also removes other ignored dirs (eg. .idea) if it gets a wildcard.
+clean:
+	@set -e; \
+	for d in . $$(git submodule foreach --quiet --recursive 'echo "$$displaypath"'); do \
+		git -C "$$d" ls-files -o -i --exclude-standard --directory | { grep -E '(^|/)(bin|obj)/$$' || true; } | \
+		while IFS= read -r p; do git -C "$$d" clean -fdXq -- "$$p"; done; \
+	done
+	@echo "Removed the bin and obj dirs"
+
 check-sdk:
 	@if ! "$(DOTNET)" --list-sdks 2>/dev/null | grep -q '^$(SDK_MAJOR)\.'; then \
 		echo "A .NET $(SDK_MAJOR) SDK is required. Install it or set DOTNET to its 'dotnet' executable." >&2; \
@@ -187,6 +197,7 @@ help:
 	@echo "                       but only runs on Windows"
 	@echo "make install           Install the published dnSpy.Console and/or dnSpy.Avalonia to PREFIX"
 	@echo "make uninstall         Remove the installed files from PREFIX"
+	@echo "make clean             Remove all build output, also in the submodules"
 	@echo
 	@echo "The output is in $(OUTPUT), or <rid>/publish in that dir when publishing."
 	@echo
