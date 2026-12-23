@@ -11,6 +11,14 @@ on:
       - released
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A new push to a pull request cancels the previous run
+concurrency:
+  group: ${{github.workflow}}-${{github.event.pull_request.number || github.run_id}}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build
@@ -42,8 +50,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.0.x
-          dotnet-quality: ga
+          global-json-file: global.json
 
       - uses: microsoft/setup-msbuild@v3.0.0
 
@@ -107,10 +114,9 @@ jobs:
         with:
           submodules: true
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.0.x
-          dotnet-quality: ga
+          global-json-file: global.json
 
       - name: Publish dnSpy.Console (${{matrix.rid}})
         if: runner.os != 'Windows'
@@ -150,10 +156,9 @@ jobs:
         with:
           submodules: true
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.0.x
-          dotnet-quality: ga
+          global-json-file: global.json
 
       - name: Build dnSpy.Console (net10.0)
         run: make console
@@ -204,10 +209,9 @@ jobs:
         with:
           submodules: true
 
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.0.x
-          dotnet-quality: ga
+          global-json-file: global.json
 
       - name: Test the cross-platform debugger engine
         shell: bash

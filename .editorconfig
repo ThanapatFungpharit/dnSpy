@@ -8,6 +8,8 @@ indent_style = tab
 tab_width = 4
 
 [*.json]
+indent_size = 2
+indent_style = space
 
 [app.config]
 
@@ -15,7 +17,7 @@ tab_width = 4
 indent_size = 2
 indent_style = space
 
-[*.{proj,csproj,vbproj,props,targets,resx,vsixmanifest}]
+[*.{proj,csproj,vbproj,props,targets,tasks,slnx,resx,vsixmanifest}]
 indent_size = 2
 indent_style = space
 
@@ -25,7 +27,7 @@ indent_style = space
 
 [*.xml]
 
-[*.xaml]
+[*.{xaml,axaml}]
 indent_style = space
 
 [*.{cs,vb}]
